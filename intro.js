@@ -2,6 +2,7 @@ const stage = document.querySelector('#stage');
 const title = document.querySelector('#title');
 const story = document.querySelector('#story');
 const start = document.querySelector('#start');
+const scrollNext = document.querySelector('#scroll-next');
 const previous = document.querySelector('#previous');
 const picture = document.querySelector('#art');
 const lines = document.querySelector('#lines');
@@ -81,6 +82,7 @@ function fit() {
   stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
 }
 function showScene(index) {
+  closeSituation();
   cancelAnimationFrame(typingFrame);
   if (playingImpact) {
     playingImpact.stop();
@@ -89,20 +91,20 @@ function showScene(index) {
   }
   enableAudio();
   current = index;
-  previous.hidden = current < 1 || current >= scenes.length;
-  if (current === scenes.length) {
+  if (current < 0 || current >= scenes.length) {
     current = -1;
     story.hidden = true;
     title.hidden = false;
     start.focus({preventScroll:true});
     return;
   }
+  drops.replaceChildren();
   title.hidden = true;
   story.hidden = false;
   const scene = scenes[current];
-  const path = 'assets/' + scene.art;
+  const path = 'assets/' + scene.art + (scene.playOnce ? '#entry-' + performance.now() : '');
   if (picture.getAttribute('src') !== path) picture.src = path;
-  picture.style.width = scene.art === 'monk-door-loop.gif' ? '617px' : '616px';
+  if (scene.options) { openSituation(scene); return; }
   lines.replaceChildren(...scene.lines.map(line => {
     const part = document.createElement('span');
     part.textContent = line.text;
@@ -113,26 +115,59 @@ function showScene(index) {
     return part;
   }));
   typeDialogue([...lines.children], scene.lines);
-  const action = current === scenes.length - 1 ? '타이틀로 돌아가기' : '다음 대사';
+  const action = current === scenes.length - 1 ? '타이틀로 돌아가기' : scenes[current + 1]?.options ? '첫 번째 상황으로' : '다음 대사';
   story.setAttribute('aria-label', scene.lines.map(line => line.text).join(' ') + ' · ' + action);
-  story.focus({preventScroll:true});
+  scrollNext.setAttribute('aria-label', action);
+  // Preserve focus on the handle used to step back; start each new sequence on Next.
+  if (!story.contains(document.activeElement)) scrollNext.focus({preventScroll:true});
 }
 function advance() {
   showScene(current + 1);
 }
 previous.addEventListener('click', () => {
-  if (current > 0) showScene(current - 1);
+  showScene(current - 1);
 });
 fit();
 window.addEventListener('resize', fit);
 start.addEventListener('click', advance);
-story.addEventListener('click', advance);
-story.addEventListener('keydown', event => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault();
-    if (!event.repeat) advance();
-  }
-});
-for (const art of new Set(scenes.map(scene => scene.art))) {
+scrollNext.addEventListener('click', advance);
+for (const art of new Set(scenes.filter(scene => !scene.playOnce).map(scene => scene.art))) {
   new Image().src = 'assets/' + art;
 }
+
+const drops = document.querySelector('#title-drops');
+let mintFront = false;
+Promise.all(Array.from(title.querySelectorAll('.title-scroll img'), img => img.decode()))
+  .finally(() => title.classList.add('art-ready')).catch(() => {});
+
+document.addEventListener('click', event => {
+  if (title.hidden || event.detail === 0) return;
+  const coin = document.createElement('i');
+  coin.className = 'coin-drop' + (mintFront ? ' mint-front' : '');
+  mintFront = !mintFront;
+  const size = 38 * Math.min(innerWidth / 1920, innerHeight / 1080);
+  const x = Math.max(0, Math.min(innerWidth - size * 1.2, event.clientX - size / 2));
+  const y = Math.min(innerHeight - size * 1.15, event.clientY - size / 2);
+  coin.style.setProperty('--size', size + 'px');
+  coin.style.left = x + 'px';
+  coin.style.top = y + 'px';
+  if (drops.childElementCount >= 36) drops.firstElementChild.remove();
+  drops.append(coin);
+  const distance = Math.max(0, innerHeight - y - size * 1.15);
+  const fall = Math.max(130, 740 * Math.sqrt(distance / innerHeight));
+  const total = fall + 420;
+  const bounce = Math.min(size * .65, distance * .12);
+  const frames = reducedMotion.matches ? [{ opacity:1 }, { opacity:0 }] : [
+    { transform:'translateY(0)', offset:0, easing:'cubic-bezier(.55,.03,.92,.55)' },
+    { transform:'translateY(' + distance + 'px)', offset:fall/total, easing:'ease-out' },
+    { transform:'translateY(' + (distance-bounce) + 'px)', offset:(fall+95)/total, easing:'ease-in' },
+    { transform:'translateY(' + distance + 'px)', opacity:1, offset:(fall+200)/total },
+    { transform:'translateY(' + distance + 'px)', opacity:0, offset:1 }
+  ];
+  coin.animate(frames, {duration:reducedMotion.matches ? 220 : total, fill:'forwards'})
+    .finished.then(() => coin.remove(), () => coin.remove());
+}, true);
+
+const entryArt = {'#guide':'monk-guide.gif', '#monk':'beads-panel.gif', '#door':'door-walk-panel.gif', '#staff':'staff-panel.gif', '#vortex':'vortex-panel.gif'}[location.hash];
+const entryIndex = scenes.findIndex(scene => scene.art === entryArt || (scene.id && '#' + scene.id === location.hash));
+if (entryIndex >= 0) showScene(entryIndex);

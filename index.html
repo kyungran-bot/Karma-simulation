@@ -1,7 +1,24 @@
 <!doctype html>
 <html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karma Simulation</title><link rel="stylesheet" href="style.css"><main id="stage" aria-label="카르마 시뮬레이션 인트로"><section id="title">
-<img id="logo" src="assets/title.png" alt="Karma Simulation">
-<button id="start" style="top:736px"><img class="marker" src="assets/triangle.svg" alt=""><img src="assets/menu-0.svg" alt="Start!"></button>
-<button type="button" style="top:793px"><img class="marker" src="assets/triangle.svg" alt=""><img src="assets/menu-1.svg" alt="How to play"></button>
-<button type="button" style="top:897px"><img class="marker" src="assets/triangle.svg" alt=""><img src="assets/menu-2.svg" alt="About"></button>
-</section><section id="story" role="button" tabindex="-1" aria-label="다음 대사" hidden><div id="frame"></div><img id="art" alt=""><div id="outer"></div><div id="inner"></div><div id="lines" aria-hidden="true"></div><img class="advance" src="assets/triangle.svg" alt=""></section><button id="previous" type="button" aria-label="이전 장면" hidden><img src="assets/back.svg" alt=""></button></main><script src="dialogue.js"></script><script src="intro.js"></script></html>
+<div class="title-scroll" role="img" aria-label="Karma Simulation · 業寺體驗">
+  <img class="scroll-print" src="assets/main-print.webp" alt="">
+  <img class="title-roll left-roll" src="assets/main-roll-left.webp" alt="">
+  <img class="title-roll right-roll" src="assets/main-roll-right.webp" alt="">
+</div>
+<img class="menu-arrows" src="assets/main-arrows.webp" alt="">
+<button id="start" type="button"><img src="assets/title-start.png" alt="Start"></button>
+<button id="how-to-play" type="button"><img src="assets/title-how.png" alt="How to play"></button>
+<button id="about" type="button"><img src="assets/title-about.png" alt="About"></button>
+</section>
+<section id="story" role="group" aria-label="인트로 대사" hidden>
+  <img id="art" alt="">
+  <span id="countdown" role="timer" aria-label="남은 선택 시간(초)" hidden></span>
+  <div id="situation-panel" hidden>
+    <p id="situation-text" tabindex="-1"></p>
+    <div id="choices" role="group" aria-label="행동 선택"></div>
+    <p id="situation-status" role="status"></p>
+  </div>
+  <div id="lines" aria-hidden="true"></div>
+  <button id="previous" class="scroll-handle" type="button" aria-label="이전 대사" aria-controls="lines"></button>
+  <button id="scroll-next" class="scroll-handle" type="button" aria-label="다음 대사" aria-controls="lines"></button>
+</section></main><div id="title-drops" aria-hidden="true"></div><script src="dialogue.js"></script><script src="situation.js"></script><script src="intro.js"></script></html>
