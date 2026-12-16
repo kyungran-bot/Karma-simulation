@@ -1,3 +1,4 @@
+const gameView = document.querySelector('#game-view');
 const stage = document.querySelector('#stage');
 const title = document.querySelector('#title');
 const story = document.querySelector('#story');
@@ -137,7 +138,7 @@ function typeDialogue(parts, dialogue, onComplete) {
   const entries = dialogue.map((line, index) => {
     const element = parts[index];
     // Reserve the finished width so centered lines stay put while typing.
-    element.style.width = element.getBoundingClientRect().width / Number(stage.style.getPropertyValue('--scale')) + 'px';
+    element.style.width = element.offsetWidth + 'px';
     return {element, characters: Array.from(line.text), impactPending: line.sound === 'impact'};
   }).slice(1);
   if (reducedMotion.matches) {
@@ -168,7 +169,15 @@ function typeDialogue(parts, dialogue, onComplete) {
 }
 
 function fit() {
-  stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
+  // The result sheet already has a portrait layout. Only rotate the game itself.
+  const turn = result.hidden && innerWidth < innerHeight &&
+    (innerWidth <= 768 || matchMedia('(any-pointer: coarse)').matches);
+  const width = turn ? innerHeight : innerWidth;
+  const height = turn ? innerWidth : innerHeight;
+  gameView.classList.toggle('turned', turn);
+  gameView.style.width = width + 'px';
+  gameView.style.height = height + 'px';
+  stage.style.setProperty('--scale', Math.min(width / 1920, height / 1080));
   stage.style.setProperty('--portrait-scale', Math.min(innerWidth / 960, innerHeight / 1880));
 }
 function sceneArt(scene) {
@@ -225,9 +234,13 @@ function showScene(index, automatic = false, sharedResult = null) {
   if (index === scenes.length) {
     // Opening a shared URL never counts as completing a game.
     showResult(sharedResult || fastestResult(), sharedResult === null);
+    fit();
     return;
   }
-  if (!result.hidden) closeResult();
+  if (!result.hidden) {
+    closeResult();
+    fit();
+  }
   if (!scene) {
     current = -1;
     situationAnswers.clear();
@@ -308,16 +321,20 @@ document.addEventListener('click', event => {
   const coin = document.createElement('i');
   coin.className = 'coin-drop' + (mintFront ? ' mint-front' : '');
   mintFront = !mintFront;
-  const size = 38 * Math.min(innerWidth / 1920, innerHeight / 1080);
-  const x = Math.max(0, Math.min(innerWidth - size * 1.2, event.clientX - size / 2));
-  const y = Math.min(innerHeight - size * 1.15, event.clientY - size / 2);
+  const width = gameView.clientWidth, height = gameView.clientHeight;
+  const turned = gameView.classList.contains('turned');
+  const tapX = turned ? event.clientY : event.clientX;
+  const tapY = turned ? height - event.clientX : event.clientY;
+  const size = 38 * Math.min(width / 1920, height / 1080);
+  const x = Math.max(0, Math.min(width - size * 1.2, tapX - size / 2));
+  const y = Math.min(height - size * 1.15, tapY - size / 2);
   coin.style.setProperty('--size', size + 'px');
   coin.style.left = x + 'px';
   coin.style.top = y + 'px';
   if (drops.childElementCount >= 36) drops.firstElementChild.remove();
   drops.append(coin);
-  const distance = Math.max(0, innerHeight - y - size * 1.15);
-  const fall = Math.max(130, 740 * Math.sqrt(distance / innerHeight));
+  const distance = Math.max(0, height - y - size * 1.15);
+  const fall = Math.max(130, 740 * Math.sqrt(distance / height));
   const total = fall + 420;
   const bounce = Math.min(size * .65, distance * .12);
   const frames = reducedMotion.matches ? [{ opacity:1 }, { opacity:0 }] : [

@@ -3,7 +3,7 @@
 .info-screen:not(.is-ready) { visibility:hidden }
 .info-screen::before, #about-screen::after {
   content:""; position:absolute; z-index:-1; top:0; left:50%; height:100%;
-  width:calc(100vw / var(--scale)); transform:translateX(-50%); pointer-events:none;
+  width:calc(100cqw / var(--scale)); transform:translateX(-50%); pointer-events:none;
   background:#000 center / 100% 100% no-repeat;
 }
 #about-screen::before, #about-screen::after {
@@ -68,12 +68,12 @@
     animation-delay:calc(1250ms + var(--order) * 480ms);
   }
 }
-@media (max-aspect-ratio:4/5) {
+@container game (max-aspect-ratio:4/5) {
   #stage:has(.info-screen:not([hidden])) {
     width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
   }
   .info-screen::before, #about-screen::after {
-    width:calc(100vw / var(--portrait-scale)); background-size:116% 60%; background-position:center bottom;
+    width:calc(100cqw / var(--portrait-scale)); background-size:116% 60%; background-position:center bottom;
   }
   #about-screen::after { display:none }
   .info-screen .result-scroll, .info-content { transform-origin:top left }
