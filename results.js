@@ -28,6 +28,11 @@ const resultName = document.querySelector('#result-name');
 const resultStory = document.querySelector('#result-story');
 const resultMessage = document.querySelector('#result-message');
 const resultLink = document.querySelector('#result-link');
+const shareButton = document.querySelector('#result-share');
+const shareOptions = document.querySelector('#share-options');
+const shareLink = document.querySelector('#share-link');
+const savePng = document.querySelector('#save-png');
+const monkArea = document.querySelector('#monk-area');
 const monk = document.querySelector('#result-monk');
 const note = document.querySelector('#monk-note');
 const monkWords = document.querySelector('#monk-words');
@@ -102,6 +107,8 @@ async function showResult(id) {
 function closeResult() {
   resultVersion++;
   hideNote();
+  closeShareOptions();
+  savePng.disabled = false;
   clearTimeout(shareTimer);
   resultMessage.textContent = '';
   resultLink.hidden = true;
@@ -111,6 +118,7 @@ function closeResult() {
 
 function showNote() {
   if (!note.hidden || result.hidden) return;
+  closeShareOptions();
   monk.setAttribute('aria-expanded','true');
   note.hidden = false;
   if (reducedMotion.matches) {
@@ -138,33 +146,71 @@ function hideNote() {
 monk.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse') showNote();
 });
-monk.addEventListener('pointerleave', event => {
+monkArea.addEventListener('pointerleave', event => {
   if (event.pointerType === 'mouse') hideNote();
 });
 monk.addEventListener('focus', () => {
   if (monk.matches(':focus-visible')) showNote();
 });
-monk.addEventListener('blur', hideNote);
+monkArea.addEventListener('focusout', event => {
+  if (!monkArea.contains(event.relatedTarget)) hideNote();
+});
 monk.addEventListener('click', event => {
   if (event.pointerType === 'mouse' || note.hidden) showNote();
   else hideNote();
 });
-monk.addEventListener('keydown', event => {
-  if (event.key === 'Escape') hideNote();
+document.addEventListener('keydown', event => {
+  if (result.hidden || event.key !== 'Escape') return;
+  if (!shareOptions.hidden) {
+    closeShareOptions();
+    shareButton.focus({preventScroll:true});
+  }
+  if (!note.hidden) {
+    if (monkArea.contains(document.activeElement)) monk.focus({preventScroll:true});
+    hideNote();
+  }
 });
 
-document.querySelector('#result-replay').addEventListener('click', () => {
+document.addEventListener('pointerdown', event => {
+  if (result.hidden) return;
+  if (!monkArea.contains(event.target)) hideNote();
+  if (!shareOptions.contains(event.target) && !shareButton.contains(event.target)) closeShareOptions();
+});
+
+function leaveResult(index) {
   situationAnswers.clear();
   history.replaceState(null, '', location.pathname + location.search);
-  showScene(scenes.findIndex(scene => scene.options));
-});
+  showScene(index);
+}
+document.querySelector('#result-home').addEventListener('click', () => leaveResult(-1));
+document.querySelector('#result-replay').addEventListener('click', () => leaveResult(scenes.findIndex(scene => scene.options)));
 
-document.querySelector('#result-share').addEventListener('click', async () => {
-  const version = resultVersion;
-  const url = resultURL(preparedId);
+function closeShareOptions() {
+  shareOptions.hidden = true;
+  shareButton.setAttribute('aria-expanded','false');
+}
+
+function announceResult(message) {
+  clearTimeout(shareTimer);
+  resultMessage.textContent = message;
+  shareTimer = setTimeout(() => { resultMessage.textContent = ''; }, 2600);
+}
+
+shareButton.addEventListener('click', () => {
+  if (!shareOptions.hidden) { closeShareOptions(); return; }
+  hideNote();
   clearTimeout(shareTimer);
   resultMessage.textContent = '';
   resultLink.hidden = true;
+  shareButton.setAttribute('aria-expanded','true');
+  shareOptions.hidden = false;
+});
+
+shareLink.addEventListener('click', async () => {
+  closeShareOptions();
+  shareButton.focus({preventScroll:true});
+  const version = resultVersion;
+  const url = resultURL(preparedId);
   if (navigator.share) {
     try {
       await navigator.share({title:'업사체험', text:'나의 다음 생은 ‘' + nextLives[preparedId].title + '’', url});
@@ -176,8 +222,7 @@ document.querySelector('#result-share').addEventListener('click', async () => {
   try {
     await navigator.clipboard.writeText(url);
     if (version !== resultVersion) return;
-    resultMessage.textContent = '결과지 링크를 복사했어요.';
-    shareTimer = setTimeout(() => { resultMessage.textContent = ''; }, 2400);
+    announceResult('결과지 링크를 복사했어요.');
   } catch {
     if (version !== resultVersion) return;
     resultMessage.textContent = '아래 링크를 복사해 주세요.';
@@ -185,5 +230,56 @@ document.querySelector('#result-share').addEventListener('click', async () => {
     resultLink.value = url;
     resultLink.focus({preventScroll:true});
     resultLink.select();
+  }
+});
+
+// Render the original 16:9 artwork even when the player is on a phone.
+// Drawing the SVG layers directly keeps controls and temporary UI out of the PNG.
+function renderResultSheet() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1920;
+  canvas.height = 1080;
+  const ctx = canvas.getContext('2d', {alpha:false});
+  const background = landscape.querySelector('img');
+  ctx.drawImage(background, 0, 0, 1920, 1080);
+  // Match the independent right-hand crop in results.css.
+  ctx.drawImage(background, 960, 432, 960, 648, 772.8, 432, 1372.8, 648);
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(200, 174, 780, 906);
+  ctx.clip();
+  ctx.drawImage(result.querySelector('.roll-paper img'), 200, 150, 780, 850);
+  ctx.drawImage(resultArt, 200, 150, 780, 850);
+  ctx.restore();
+  ctx.drawImage(result.querySelector('.roll-bar'), 200, 50, 785, 135);
+  ctx.drawImage(result.querySelector('.result-arrows'), 1190, 200, 520, 80);
+  ctx.drawImage(lettering, 1050, 180, 800, 490);
+  ctx.drawImage(monk.querySelector('img'), 1010, 765, 375, 315);
+  return canvas;
+}
+
+savePng.addEventListener('click', async () => {
+  const version = resultVersion;
+  const name = nextLives[preparedId].title;
+  savePng.disabled = true;
+  try {
+    const canvas = renderResultSheet();
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    if (version !== resultVersion) return;
+    if (!blob) throw new Error('PNG encoding failed');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = '업사체험-' + name + '.png';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    closeShareOptions();
+    shareButton.focus({preventScroll:true});
+    announceResult('PNG 다운로드를 시작했어요.');
+  } catch {
+    if (version === resultVersion) announceResult('이미지를 저장하지 못했어요. 다시 시도해 주세요.');
+  } finally {
+    if (version === resultVersion) savePng.disabled = false;
   }
 });

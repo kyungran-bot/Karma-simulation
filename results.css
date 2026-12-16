@@ -33,21 +33,36 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
 .use-live-text #result-name { font-size:34px; margin:28px 50px 90px }
 
 .result-actions {
-  position:absolute; left:1247px; top:685px; width:410px;
+  position:absolute; left:1247px; top:685px; width:410px; z-index:1;
   display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
 }
-.result-actions button {
+.result-actions button, #result-home {
   position:relative; justify-content:center; width:177px; height:50px;
   border:1px solid white; color:white; font:15.69px/1 Bookk,sans-serif;
   transition:transform .13s ease;
 }
 #result-share { background:white; color:black; font-weight:bold }
-.result-actions button:is(:hover,:focus-visible) { outline:2px solid #00fff3; transform:translateY(-3px) }
-.result-actions button:active { transform:none }
+#result-share[aria-expanded="true"] { background:#00fff3; border-color:#00fff3 }
+:is(.result-actions button, #result-home):is(:hover,:focus-visible) { outline:2px solid #00fff3; transform:translateY(-3px) }
+:is(.result-actions button, #result-home):active { transform:none }
+#share-options {
+  width:100%; margin-top:13px; display:grid; grid-template-columns:1fr 1fr;
+  background:#000; border:1px solid #fff;
+}
+#share-options button { width:100%; border:none; gap:.6em }
+#share-options button + button { border-left:1px solid #fff }
+#share-options button:is(:hover,:focus-visible) { transform:none; outline-offset:-3px; color:#00fff3 }
+#share-options svg { width:1.25em; height:1.25em; fill:none; stroke:currentColor; stroke-width:1.6 }
+#save-png:disabled { opacity:.6 }
 #result-message { width:100%; text-align:center; font:18px/2.5 Bookk,sans-serif; color:#00fff3 }
 #result-link {
   width:100%; padding:8px; border:1px solid white; background:black;
   color:white; font-size:18px; user-select:text; cursor:text;
+}
+/* Expand the hit area only after a real hover, to bridge the gap to Home. */
+#monk-area { position:absolute; inset:0; pointer-events:none }
+#monk-area:has(#monk-note:not([hidden]))::before {
+  content:""; position:absolute; inset:765px 40px 0 1010px; pointer-events:auto;
 }
 #result-monk { left:1010px; top:765px; width:375px; height:315px; pointer-events:none }
 /* Include the staff, head and robe, leaving the empty corners inactive. */
@@ -61,11 +76,14 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
 #result-monk:focus-visible { outline:2px solid #00fff3; outline-offset:-3px }
 #monk-note {
   position:absolute; left:1401px; top:889px; width:463px; height:158px;
-  border:1px solid white; background:rgb(0 0 0 / .22); pointer-events:none;
+  border:1px solid white; background:rgb(0 0 0 / .4); pointer-events:auto;
   display:grid; grid-template-columns:63px auto; padding:22px 0 0 47px;
   font:15.69px/22px Bookk,sans-serif; white-space:pre;
 }
-#monk-note::before { content:""; position:absolute; inset:9px; border:1px solid white }
+#monk-note::before { content:""; position:absolute; inset:9px; border:1px solid white; pointer-events:none }
+#result-home {
+  position:absolute; left:-1px; bottom:calc(100% + 15px); width:200px; background:#000;
+}
 
 @media (prefers-reduced-motion:no-preference) {
   .is-ready .roll-bar { animation:place-bar 320ms ease-out both }
@@ -76,7 +94,7 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
   #monk-note { animation:read-sheet 150ms ease-out both }
 }
 @media (prefers-reduced-motion:reduce) {
-  #result-monk img, .result-actions button { transition:none }
+  #result-monk img, .result-actions button, #result-home { transition:none }
 }
 @keyframes place-bar {
   from { transform:translateY(-190px) }
@@ -106,6 +124,8 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
   .result-actions button { width:310px; height:86px; font-size:28px }
   #result-message, #result-link { font-size:24px }
   #result-link { position:relative; z-index:1 }
+  #monk-area:has(#monk-note:not([hidden]))::before { inset:1530px 0 0 }
+  #result-home { width:342px; height:76px; font-size:27px }
   #result-monk { left:20px; top:1565px }
   #monk-note { left:410px; top:1665px;
     width:530px; height:180px; padding:24px 0 0 32px; font-size:20px; line-height:26px }
