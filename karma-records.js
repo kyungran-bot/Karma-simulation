@@ -1,7 +1,7 @@
 // Only a Supabase publishable key belongs in this public file.
 const karmaRecords = (() => {
-  const projectURL = '';
-  const publishableKey = '';
+  const projectURL = 'https://awilolxmxfnxkhzgevan.supabase.co';
+  const publishableKey = 'sb_publishable_AthCDBPR0Ezdz9iKlsSwog_pPhlXfhP';
   const memoryKeys = new Map();
   const completed = new WeakMap();
 
