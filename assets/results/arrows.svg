@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="1190 200 520 80"><defs><style>
+      .st0 {
+        fill: #f8f8f7;
+      }
+
+      .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12, .st13, .st14, .st15 {
+        stroke-miterlimit: 10;
+      }
+
+      .st1, .st2, .st5, .st7, .st8, .st9, .st10, .st16, .st11, .st12, .st17, .st13, .st14, .st15 {
+        stroke: #f8f8f7;
+      }
+
+      .st1, .st3, .st18, .st6, .st19, .st12, .st15 {
+        fill: none;
+      }
+
+      .st1, .st14 {
+        stroke-width: 2px;
+      }
+
+      .st20 {
+        font-size: 40px;
+      }
+
+      .st20, .st21, .st22 {
+        isolation: isolate;
+      }
+
+      .st20, .st23, .st24, .st22 {
+        fill: #fff;
+      }
+
+      .st20, .st22 {
+        font-family: PFStardustSBold, 'PF Stardust S Bold';
+      }
+
+      .st2 {
+        fill: #060001;
+      }
+
+      .st25, .st10 {
+        fill: #00fff3;
+      }
+
+      .st26 {
+        fill: #0c0b0e;
+      }
+
+      .st26, .st27, .st28, .st29 {
+        fill-rule: evenodd;
+      }
+
+      .st3 {
+        stroke: #fff;
+      }
+
+      .st27 {
+        fill: #ce0036;
+      }
+
+      .st4 {
+        stroke: #000;
+        stroke-width: .25px;
+      }
+
+      .st4, .st24 {
+        font-family: BookkGothic-Lt, 'Bookk Gothic';
+        font-size: 15.69px;
+      }
+
+      .st18 {
+        stroke-width: 1.24px;
+      }
+
+      .st18, .st19 {
+        stroke: #faf6eb;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .st5 {
+        stroke-width: 2.4px;
+      }
+
+      .st6 {
+        stroke: #00fff3;
+        stroke-width: 2.2px;
+      }
+
+      .st19 {
+        stroke-width: 2.54px;
+      }
+
+      .st8 {
+        fill: #040000;
+      }
+
+      .st28 {
+        fill: #faf6eb;
+      }
+
+      .st29 {
+        fill: #12eee2;
+      }
+
+      .st30 {
+        opacity: .3;
+      }
+
+      .st31 {
+        opacity: .3;
+      }
+
+      .st32 {
+        opacity: .25;
+      }
+
+      .st9 {
+        stroke-width: 1.5px;
+      }
+
+      .st9, .st16, .st11, .st17, .st13, .st14 {
+        fill: #d20023;
+      }
+
+      .st16 {
+        stroke-miterlimit: 10;
+        stroke-width: 1px;
+      }
+
+      .st12 {
+        stroke-width: 3px;
+      }
+
+      .st17 {
+        stroke-miterlimit: 10;
+        stroke-width: .5px;
+      }
+
+      .st13 {
+        stroke-width: .5px;
+      }
+
+      .st22 {
+        font-size: 30px;
+      }
+    </style></defs>
+<g id="arrows">
+    <polygon class="st11" points="1198.16 232.69 1236.15 203.79 1236.15 261.58 1198.16 232.69"/>
+    <polygon class="st10" points="1198.16 246.93 1236.15 218.04 1236.15 275.83 1198.16 246.93"/>
+    <polygon class="st7" points="1198.16 240.21 1236.15 211.31 1236.15 269.11 1198.16 240.21"/>
+    <polygon class="st11" points="1701.81 233.09 1663.82 204.19 1663.82 261.98 1701.81 233.09"/>
+    <polygon class="st10" points="1701.81 247.33 1663.82 218.44 1663.82 276.23 1701.81 247.33"/>
+    <polygon class="st7" points="1701.81 240.61 1663.82 211.71 1663.82 269.51 1701.81 240.61"/>
+  </g>
+</svg>

@@ -1,0 +1,93 @@
+/* Result artwork uses the same 1920 by 1080 coordinates as the source sheets. */
+#result { isolation:isolate; overflow:hidden; background:#000 }
+#result:not(.is-ready) { visibility:hidden }
+#result img { position:absolute; display:block; pointer-events:none }
+#result-landscape, .roll-paper img, #result-monk img { inset:0; width:100%; height:100% }
+.result-scroll { position:absolute; inset:0; pointer-events:none }
+.roll-bar { left:200px; top:50px; width:785px; height:135px }
+.roll-window { position:absolute; left:200px; top:174px; width:780px; height:906px; overflow:hidden }
+.roll-paper { position:absolute; left:0; top:-24px; width:780px; height:850px }
+.result-copy { position:absolute; inset:0; pointer-events:none }
+.result-arrows { left:1190px; top:200px; width:520px; height:80px }
+#result-lettering { left:1050px; top:180px; width:800px; height:490px }
+.result-reader { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+#result-name { outline:none }
+.use-live-text #result-lettering { display:none }
+.use-live-text .result-copy .result-reader {
+  left:1190px; top:183px; width:520px; height:auto; clip-path:none;
+  color:white; font:25px/1.55 Bookk,sans-serif; text-align:center; word-break:keep-all;
+}
+.use-live-text #result-name { font-size:34px; margin:28px 50px 90px }
+
+.result-actions {
+  position:absolute; left:1247px; top:685px; width:410px;
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+}
+.result-actions button {
+  position:relative; justify-content:center; width:177px; height:50px;
+  border:1px solid white; color:white; font:15.69px/1 Bookk,sans-serif;
+  transition:transform .13s ease;
+}
+#result-share { background:white; color:black; font-weight:bold }
+.result-actions button:is(:hover,:focus-visible) { outline:2px solid #00fff3; transform:translateY(-3px) }
+.result-actions button:active { transform:none }
+#result-message { width:100%; text-align:center; font:18px/2.5 Bookk,sans-serif; color:#00fff3 }
+#result-link {
+  width:100%; padding:8px; border:1px solid white; background:black;
+  color:white; font-size:18px; user-select:text; cursor:text;
+}
+#result-monk { left:1010px; top:765px; width:375px; height:315px }
+#result-monk img { transform-origin:bottom center; transition:transform 180ms ease-out }
+#result-monk[aria-expanded="true"] img { transform:scale(1.06) }
+#result-monk:focus-visible { outline:2px solid #00fff3; outline-offset:-3px }
+#monk-note {
+  position:absolute; left:1401px; top:889px; width:463px; height:158px;
+  border:1px solid white; background:rgb(0 0 0 / .22); pointer-events:none;
+  display:grid; grid-template-columns:63px auto; padding:22px 0 0 47px;
+  font:15.69px/22px Bookk,sans-serif; white-space:pre;
+}
+#monk-note::before { content:""; position:absolute; inset:9px; border:1px solid white }
+
+@media (prefers-reduced-motion:no-preference) {
+  .is-ready .roll-bar { animation:place-bar 320ms ease-out both }
+  .is-ready .roll-paper { animation:unroll 850ms 230ms both }
+  .is-ready .result-copy { animation:read-sheet 480ms 620ms both }
+  .is-ready .result-actions { animation:read-sheet 360ms 840ms both }
+  .is-ready #result-monk { animation:read-sheet 420ms 790ms both }
+  #monk-note { animation:read-sheet 150ms ease-out both }
+}
+@media (prefers-reduced-motion:reduce) {
+  #result-monk img, .result-actions button { transition:none }
+}
+@keyframes place-bar {
+  from { transform:translateY(-190px) }
+  80% { transform:translateY(4px) }
+  to { transform:none }
+}
+@keyframes unroll {
+  from { transform:translateY(-830px); animation-timing-function:cubic-bezier(.42,.02,.28,1) }
+  78% { transform:translateY(7px); animation-timing-function:ease-out }
+  91% { transform:translateY(-3px); animation-timing-function:ease-in-out }
+  to { transform:none }
+}
+@keyframes read-sheet {
+  from { opacity:0; transform:translateY(12px) }
+  to { opacity:1; transform:none }
+}
+
+/* Keep a shared result readable when opened from a phone in portrait. */
+@media (max-aspect-ratio:4/5) {
+  #stage:has(#result:not([hidden])) {
+    width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
+  }
+  #result-landscape { object-fit:cover }
+  .result-scroll { left:480px; margin-left:-530px; transform:scale(.9); transform-origin:top left }
+  .result-copy { left:-970px; top:740px }
+  .result-actions { left:145px; top:1420px; width:670px }
+  .result-actions button { width:310px; height:86px; font-size:28px }
+  #result-message, #result-link { font-size:24px }
+  #result-link { position:relative; z-index:1 }
+  #result-monk { left:20px; top:1565px }
+  #monk-note { left:410px; top:1665px;
+    width:530px; height:180px; padding:24px 0 0 32px; font-size:20px; line-height:26px }
+}

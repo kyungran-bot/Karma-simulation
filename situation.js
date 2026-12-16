@@ -22,7 +22,7 @@ function settleSituation(choice, elapsed) {
   const { scene } = activeSituation;
   clearTimeout(situationTimer);
   activeSituation = null;
-  situationAnswers.set(scene.id, {choice, elapsedMs: Math.round(elapsed)});
+  situationAnswers.set(scene.id, {choice, elapsedMs: elapsed});
   showScene(current + 1);
 }
 

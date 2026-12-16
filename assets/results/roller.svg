@@ -1,0 +1,157 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="200 50 785 135"><defs><style>
+      .st0 {
+        fill: #f8f8f7;
+      }
+
+      .st1, .st2, .st3, .st4, .st5, .st6, .st7, .st8, .st9, .st10, .st11, .st12, .st13, .st14, .st15 {
+        stroke-miterlimit: 10;
+      }
+
+      .st1, .st2, .st5, .st7, .st8, .st9, .st10, .st16, .st11, .st12, .st17, .st13, .st14, .st15 {
+        stroke: #f8f8f7;
+      }
+
+      .st1, .st3, .st18, .st6, .st19, .st12, .st15 {
+        fill: none;
+      }
+
+      .st1, .st14 {
+        stroke-width: 2px;
+      }
+
+      .st20 {
+        font-size: 40px;
+      }
+
+      .st20, .st21, .st22 {
+        isolation: isolate;
+      }
+
+      .st20, .st23, .st24, .st22 {
+        fill: #fff;
+      }
+
+      .st20, .st22 {
+        font-family: PFStardustSBold, 'PF Stardust S Bold';
+      }
+
+      .st2 {
+        fill: #060001;
+      }
+
+      .st25, .st10 {
+        fill: #00fff3;
+      }
+
+      .st26 {
+        fill: #0c0b0e;
+      }
+
+      .st26, .st27, .st28, .st29 {
+        fill-rule: evenodd;
+      }
+
+      .st3 {
+        stroke: #fff;
+      }
+
+      .st27 {
+        fill: #ce0036;
+      }
+
+      .st4 {
+        stroke: #000;
+        stroke-width: .25px;
+      }
+
+      .st4, .st24 {
+        font-family: BookkGothic-Lt, 'Bookk Gothic';
+        font-size: 15.69px;
+      }
+
+      .st18 {
+        stroke-width: 1.24px;
+      }
+
+      .st18, .st19 {
+        stroke: #faf6eb;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .st5 {
+        stroke-width: 2.4px;
+      }
+
+      .st6 {
+        stroke: #00fff3;
+        stroke-width: 2.2px;
+      }
+
+      .st19 {
+        stroke-width: 2.54px;
+      }
+
+      .st8 {
+        fill: #040000;
+      }
+
+      .st28 {
+        fill: #faf6eb;
+      }
+
+      .st29 {
+        fill: #12eee2;
+      }
+
+      .st30 {
+        opacity: .3;
+      }
+
+      .st31 {
+        opacity: .3;
+      }
+
+      .st32 {
+        opacity: .25;
+      }
+
+      .st9 {
+        stroke-width: 1.5px;
+      }
+
+      .st9, .st16, .st11, .st17, .st13, .st14 {
+        fill: #d20023;
+      }
+
+      .st16 {
+        stroke-miterlimit: 10;
+        stroke-width: 1px;
+      }
+
+      .st12 {
+        stroke-width: 3px;
+      }
+
+      .st17 {
+        stroke-miterlimit: 10;
+        stroke-width: .5px;
+      }
+
+      .st13 {
+        stroke-width: .5px;
+      }
+
+      .st22 {
+        font-size: 30px;
+      }
+    </style></defs>
+<rect class="st5" x="578.2" y="54.18" width="31.62" height="47.08"/>
+<rect class="st6" x="281.85" y="101.26" width="617.37" height="59.2"/>
+<rect class="st14" x="205.64" y="127" width="32.76" height="44.81"/>
+<rect class="st14" x="944.59" y="127.01" width="32.76" height="44.81"/>
+<g class="st31">
+    <image class="st21" width="686" height="88" transform="translate(254.37 67.15) scale(.99)" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAArEAAABYCAYAAADiDq9OAAAACXBIWXMAAAs6AAALOgFkf1cNAAADoklEQVR4nO3csWucdRzH8U8sXEEh6OQQcNO9IF0cpEvN0H/AzUlokUzWf0Lp4qaQsf4DJ6STk7OjQjahBf+ASFtSvg7Pk+R6vcvd/aLcL/h6wQ8uzfP+8uUphLvwkAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB6dVBJ5s5B5fuqVNV+VX0znsOq+quqvh5PqobrGmfo9Xr9qv7B2M3OeKDXX9r3sINe39yztjvPxxv47ngOKneeV16MN3ju3KyqL8aTquG6xhl6vV6/qp8smDHR6y/re9hBr2/u+7Sz7QUWelGVH5IcjV/vJ/kyyWT8+lWS4/H1h0luXKQfJPkzSV4mLTP0er1+ZX/JjOj1i/p0sINe39r/vNPn+8Ue7Sz4hHB+Hldl76iSr4azdzT828w1H1fVVWbo9Xr90n6NGSuP/v/d97CDXr9Jz/p+qeH5tLtV9WlV3Zi96blfeeM5j/vD98b/gJtV1TxDr9frZ/q7NTwrNtlgxmRs9Pqzvocd9PrWPqzvsC4cnt300xo/Nczf9PHsHQ3ndLi+eYZer9fX67a9g/769z3soNe39unUW9teYJE/Fr0+TvJ0ujx6Oh3O8RVn6PV6/dy3tr2D/vr3Peyg11/l52CPunwT+2OGZ48n4+ttzNDr9fpJko+SPGmY8Z1eP9P3sINe39qzibNfe8+eDR8naJ6h1+v1ve6gv959Dzvo9S09G1h281c9jPx4xQ+PdWbo9Xp9zzvor3ffww56/aZ9p/r8u1/Tk8qvvw2vP7mV7L998ffLfkry8MnFMx1795JvP0s+n+lfJTn6O80z9Hq9flm/aoZev6hPtr+DXt/a33unz/eLfdqd+WSwW7n9qPJs5hPBaVV+H8/8r72f1XB96wy9Xq9f1S+bodcv63vYQa9v7dlIvXFuP1r9nMfp2c1f0K87Q6/X6/X6f7vvYQe9vr1nAwtu4G5lenJ+s98bz/nNn54M57VPDw0z9Hq9fo3+fb1+o76HHfT65h4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP/GP8ghX1rWRuibAAAAAElFTkSuQmCC"/>
+  </g>
+<rect class="st5" x="248.46" y="120.44" width="687.45" height="59.2"/>
+</svg>

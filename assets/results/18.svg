@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="200 150 780 850"><defs></defs>
+<g transform="translate(235 357) scale(1.83)"><g id="tail" data-name="01 갈래꼬리">
+    <path id="tail-feathers" d="M190 129 Q207 137 221 154 Q237 172 244 187 L251 200 252 203 260 218 268 232 271 237 Q263 216 258 202 L254 188 Q264 193 275 207 L284 219 296 233 Q283 213 274 200 L263 183 Q251 165 245 149 L221 129 Z" fill="#09090b" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="tail-split" d="M253 187 Q263 189 273 202 L280 211" fill="none" stroke="#f9f6ec" stroke-width="0.75" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="tail-ink" d="M248 177 L252 183 254 184" fill="none" stroke="#0df1eb" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="plumage" data-name="02 머리와 몸통">
+    <path id="silhouette" d="M104.5 34 L105.7 29.6 107.5 27 107.5 26 110 23.6 Q115 18 121 16.7 L124 15.2 127.5 15.2 128.5 14 132 14 133.4 13 145 13 146 14 149 14 151 15.4 153 15.4 Q162 20 165.6 27.8 L170 34 171 37.5 Q174 46 184 53 L190 57 Q202 66 209 80 L217 94 Q225 106 229 119 L237 135 249.5 151 225 147 Q214 145 204 142 L190 137.8 177.5 132.5 167 130 160.2 126 155 124.5 153 121.6 150 121.6 147 118.6 144.6 118.6 Q134 111 126.8 100 L124.7 97 123.8 93.6 122.6 94.2 120.5 89.6 119.5 90.1 Q116 83 115.4 77.8 L114.7 75.7 115.1 68.1 116.7 61.5 Q117 53 110 45 L104.6 39 Z" fill="#09090b" stroke="#f9f6ec" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="breast" d="M117 80 L119.1 82.4 120.3 85.8 121.8 85.8 123.5 81.5 124.1 83 126 77.8 127 79.3 129.4 72 131 74 133.8 66.8 135.5 68.4 137.5 61 Q137 88 159 100.9 L179 117.8 193 128.7 205 142 198.5 139 188.8 136.8 177.5 132 166.5 129.2 155.5 124.1 155 121.9 152.6 122.4 151.7 119.5 150.3 120.2 147.1 117 145.6 117.7 141 113.4 139.4 113.4 137.9 109 137.4 110.8 133.6 107 132.5 103 131.5 104 129.7 100.6 128.9 97 128 99 125.7 95.7 124.7 91.5 124 93 121 88.8 120 86 Z" fill="#f9f6ec" />
+    <path id="throat" d="M104.8 39 L120.8 39.2 122 40.1 127 40.5 128 41.6 135 42.5 135.8 43.6 140.6 44.4 144.7 47.3 Q133.3 51.8 127.5 60 L124.8 64.1 123.2 65.4 120.2 73.4 118.2 70.4 117.3 65.6 117.8 58.9 Q117.5 50.4 110.8 44.6 Z" fill="#cf0036" />
+    <path id="forehead" d="M105.4 32.2 L108.6 27.7 111.3 25.3 130.2 25.3 126.7 26.7 123.1 26.8 Q117.6 28.6 112.8 35.5 L109 35.4 Z" fill="#cf0036" />
+  </g>
+  <g id="face" data-name="03 부리와 눈">
+    <path id="bill" d="M105 33.2 L108.7 35.1 113 38.7 91 38.5 91.8 37.3 96.3 35.2 Z" fill="#09090b" stroke="#f9f6ec" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="bill-seam" d="M92.7 37.7 L105 36.9 110.4 37.3" fill="none" stroke="#f9f6ec" stroke-width="0.64" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="gape" d="M112 38.7 L117.5 38.2 121.2 39.1" fill="none" stroke="#f9f6ec" stroke-width="0.9" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="eye-ring" d="M129.1 27.4 Q132.3 27.8 132.9 29.1 M131.8 33.5 Q130.5 36.6 127 37.1" fill="none" stroke="#f9f6ec" stroke-width="0.8" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="124.6" y="29.5" width="2" height="2" fill="#f9f6ec" />
+  </g>
+  <g id="wing" data-name="04 접힌 날개와 깃털선">
+    <path id="folded-wing" d="M142.7 52.6 Q155.9 47.7 171.5 55.1 Q190 61.9 204.2 78.4 Q213.6 90.5 222.6 106.8 L234.7 122.2 247 139.4 261.5 156.1 275.7 169.8 276.5 172.1 274.8 172.4 Q254.3 165.6 233.9 156.2 Q214 145.6 196.2 133.1 Q176.9 121.5 159.7 100.2 L156.4 100.6 Q146.5 94.8 139.7 82.4 Q134.5 72.7 138.4 60.2 Z" fill="#09090b" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="wing-bar" d="M164.7 69.2 L168.4 69.3 173 71.1 174.7 71.1 Q186.8 76.8 201.1 85.1 Q208.4 89.4 214.3 96.7 L211.4 96.2 Q193.7 87.3 175 78 L171.3 75.7 Z" fill="#0df1eb" />
+    <path id="coverts" d="M147.1 76.6 Q151 84.6 159.4 89.8 Q167.1 92.7 175.6 93.6 L177.1 91.7 M165.2 76.4 Q170.7 87.2 179.5 93.9 Q183.6 94.9 188.9 93.9 L188.2 91.6" fill="none" stroke="#f9f6ec" stroke-width="0.93" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="third-row" d="M181.2 82.4 Q187.1 94.5 199.7 100.4 Q210.7 105.8 220.8 106.4 Q221.0 101.9 215.9 96" fill="none" stroke="#f9f6ec" stroke-width="1.04" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="tertials" d="M159.5 90.5 L160.3 99.3 157.1 99.2 Q149.3 93.5 143.7 84.9 M170.5 95.3 Q180.2 109.3 188.3 112.8 L193.3 112.7 Q204.6 121.2 216.1 124.8" fill="none" stroke="#f9f6ec" stroke-width="0.88" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="primary1" d="M183.3 96.4 Q196.8 112.6 216.6 119.6 L221.4 120 Q221.8 116.6 216.2 109.6" fill="none" stroke="#f9f6ec" stroke-width="0.95" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="primary2" d="M197 113.9 Q211.3 125.3 228.2 131.6 L234.3 132.6 Q235.1 128.1 233.8 123.8" fill="none" stroke="#f9f6ec" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="primary3" d="M175.3 113.3 Q193.7 129.6 218.2 141.7 M207.4 121.7 Q220.6 132.5 235.7 140.8 M226.2 146.3 Q243.4 154.8 259.6 155.8 Q259.6 152.3 255.1 146.8" fill="none" stroke="#f9f6ec" stroke-width="1" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="speckles" data-name="05 날개의 픽셀 망점">
+    <rect x="150" y="62.2" width="1.8" height="1.8" fill="#f9f6ec" />
+    <rect x="155.6" y="62.5" width="1.8" height="1.8" fill="#f9f6ec" />
+    <rect x="147.2" y="65.0" width="1.9" height="1.9" fill="#f9f6ec" />
+    <rect x="152.8" y="65.1" width="2" height="2" fill="#f9f6ec" />
+    <rect x="158.4" y="65.3" width="1.9" height="1.9" fill="#f9f6ec" />
+    <rect x="150" y="68.0" width="1.9" height="1.9" fill="#f9f6ec" />
+    <rect x="155.8" y="68.0" width="2" height="2" fill="#f9f6ec" />
+    <rect x="153.2" y="70.9" width="1.9" height="1.9" fill="#f9f6ec" />
+    <rect x="161.1" y="70.8" width="1.7" height="1.7" fill="#f9f6ec" />
+  </g>
+  <g id="wire" data-name="06 전깃줄">
+    <path id="insulation" d="M21.5 119.6 Q177.1 168.7 362.5 119.2" fill="none" stroke="#09090b" stroke-width="3.9" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="top-edge" d="M21.5 118.6 Q177.1 167.6 362.5 118.2" fill="none" stroke="#f9f6ec" stroke-width="1.0" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="feet" data-name="07 다리와 발가락">
+    <path id="far-leg-edge" d="M153.2 121.1 L153.3 126.9 Q151.1 131.5 144.3 137.2" fill="none" stroke="#09090b" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="far-leg" d="M153.2 121.1 L153.3 126.9 Q151.1 131.5 144.3 137.2" fill="none" stroke="#f9f6ec" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="near-leg-edge" d="M178.4 129.7 L178.3 132.1 Q175.5 136.4 169.6 141.1" fill="none" stroke="#09090b" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="near-leg" d="M178.4 129.7 L178.3 132.1 Q175.5 136.4 169.6 141.1" fill="none" stroke="#f9f6ec" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-0-0-edge" d="M141.00 137.70 Q139.70 136.60 138.00 138.50 L135.60 141.30 Q132.70 145.30 134.10 147.30" fill="none" stroke="#09090b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-0-0" d="M141.00 137.70 Q139.70 136.60 138.00 138.50 L135.60 141.30 Q132.70 145.30 134.10 147.30" fill="none" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-0-1-edge" d="M144.75 137.70 Q143.45 136.60 141.75 138.50 L139.35 141.30 Q136.45 145.30 137.85 147.30" fill="none" stroke="#09090b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-0-1" d="M144.75 137.70 Q143.45 136.60 141.75 138.50 L139.35 141.30 Q136.45 145.30 137.85 147.30" fill="none" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-0-2-edge" d="M148.50 137.70 Q147.20 136.60 145.50 138.50 L143.10 141.30 Q140.20 145.30 141.60 147.30" fill="none" stroke="#09090b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-0-2" d="M148.50 137.70 Q147.20 136.60 145.50 138.50 L143.10 141.30 Q140.20 145.30 141.60 147.30" fill="none" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-1-0-edge" d="M172.50 140.70 Q171.20 139.60 169.50 141.50 L167.10 144.30 Q164.20 148.30 165.60 150.30" fill="none" stroke="#09090b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-1-0" d="M172.50 140.70 Q171.20 139.60 169.50 141.50 L167.10 144.30 Q164.20 148.30 165.60 150.30" fill="none" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-1-1-edge" d="M176.25 140.70 Q174.95 139.60 173.25 141.50 L170.85 144.30 Q167.95 148.30 169.35 150.30" fill="none" stroke="#09090b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-1-1" d="M176.25 140.70 Q174.95 139.60 173.25 141.50 L170.85 144.30 Q167.95 148.30 169.35 150.30" fill="none" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-1-2-edge" d="M180.00 140.70 Q178.70 139.60 177.00 141.50 L174.60 144.30 Q171.70 148.30 173.10 150.30" fill="none" stroke="#09090b" stroke-width="2.55" stroke-linejoin="round" stroke-linecap="round" />
+    <path id="claw-1-2" d="M180.00 140.70 Q178.70 139.60 177.00 141.50 L174.60 144.30 Q171.70 148.30 173.10 150.30" fill="none" stroke="#f9f6ec" stroke-width="1.05" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+</g>
+</svg>

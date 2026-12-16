@@ -86,12 +86,13 @@ function typeDialogue(parts, dialogue, onComplete) {
 
 function fit() {
   stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
+  stage.style.setProperty('--portrait-scale', Math.min(innerWidth / 960, innerHeight / 1880));
 }
 function sceneArt(scene) {
   if (scene.art === 'monk-guide.gif') return 'monk-guide.gif?v=2';
   return reducedMotion.matches && scene.still ? scene.still : scene.art;
 }
-function showScene(index, automatic = false) {
+function showScene(index, automatic = false, sharedResult = null) {
   clearTimeout(dialogueTimer);
   const scene = scenes[index];
   // Keep the monk's entrance playing across automatic dialogue changes.
@@ -106,10 +107,16 @@ function showScene(index, automatic = false) {
     playingImpact.disconnect();
     playingImpact = null;
   }
-  enableAudio();
   current = index;
+  if (index === scenes.length) {
+    showResult(sharedResult || fastestResult());
+    return;
+  }
+  if (!result.hidden) closeResult();
+  enableAudio();
   if (!scene) {
     current = -1;
+    situationAnswers.clear();
     story.hidden = true;
     title.hidden = false;
     start.focus({preventScroll:true});
@@ -123,6 +130,7 @@ function showScene(index, automatic = false) {
     if (picture.getAttribute('src') !== path) picture.src = path;
   }
   if (scene.id === 'monk-return') {
+    prepareResult(fastestResult());
     returnArtTimer = setTimeout(() => {
       returnArtTimer = null;
       if (scenes[current] !== scene) picture.src = 'assets/' + sceneArt(scenes[current]);
@@ -141,7 +149,7 @@ function showScene(index, automatic = false) {
   typeDialogue([...lines.children], scene.lines, () => {
     dialogueTimer = setTimeout(() => showScene(current + 1, true), dialogueHoldMs);
   });
-  const action = current === scenes.length - 1 ? '타이틀로 돌아가기' : scenes[current + 1]?.options ? '첫 번째 상황으로' : '다음 대사';
+  const action = current === scenes.length - 1 ? '다음 생 결과 보기' : scenes[current + 1]?.options ? '첫 번째 상황으로' : '다음 대사';
   story.setAttribute('aria-label', scene.lines.map(line => line.text).join(' ') + ' · ' + action);
   scrollNext.setAttribute('aria-label', action);
   // Preserve focus on the handle used to step back; start each new sequence on Next.
@@ -200,4 +208,10 @@ document.addEventListener('click', event => {
 
 const entryArt = {'#guide':'monk-guide.gif', '#monk':'beads-panel.gif', '#door':'door-walk-panel.gif', '#staff':'staff-panel.gif', '#vortex':'vortex-panel.gif'}[location.hash];
 const entryIndex = scenes.findIndex(scene => scene.art === entryArt || (scene.id && '#' + scene.id === location.hash));
-if (entryIndex >= 0) showScene(entryIndex);
+if (sharedResultId()) showScene(scenes.length, false, sharedResultId());
+else if (entryIndex >= 0) showScene(entryIndex);
+window.addEventListener('hashchange', () => {
+  const id = sharedResultId();
+  if (id) showScene(scenes.length, false, id);
+  else if (!result.hidden) showScene(-1);
+});
