@@ -24,12 +24,18 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 let audio;
 let impactBuffer;
 let playingImpact;
+const musicButton = document.querySelector('#choice-music');
+let musicBuffer;
+let loadingMusic = false;
+let choiceMusic;
+let musicMuted = false;
 
 function enableAudio() {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return;
   if (!audio) {
     audio = new Context();
+    audio.onstatechange = updateMusicButton;
     const rate = audio.sampleRate;
     impactBuffer = audio.createBuffer(1, Math.ceil(rate * 0.7), rate);
     const samples = impactBuffer.getChannelData(0);
@@ -56,6 +62,76 @@ function playImpact() {
   playingImpact.connect(audio.destination);
   playingImpact.start();
 }
+
+// 8-Bit Curious Theme by emanresU (CC0)
+// https://opengameart.org/content/8-bit-curious-theme
+async function prepareChoiceMusic() {
+  if (loadingMusic || musicBuffer) return;
+  loadingMusic = true;
+  try {
+    const response = await fetch('assets/curious-theme.mp3');
+    if (!response.ok) return;
+    musicBuffer = await audio.decodeAudioData(await response.arrayBuffer());
+  } catch {
+    // The game can still run offline. Retry when the next situation opens.
+    return;
+  } finally {
+    loadingMusic = false;
+  }
+  syncChoiceMusic();
+}
+
+function updateMusicButton() {
+  const playing = !!choiceMusic && !musicMuted && audio.state === 'running';
+  musicButton.hidden = !choiceMusic;
+  musicButton.dataset.playing = String(playing);
+  musicButton.title = playing ? '배경음악 끄기' : '배경음악 켜기';
+  musicButton.setAttribute('aria-label', musicButton.title);
+}
+
+function updateMusicVolume() {
+  if (!choiceMusic) return;
+  const volume = musicMuted || document.hidden ? 0 : 0.34;
+  choiceMusic.gain.gain.setTargetAtTime(volume, audio.currentTime, 0.035);
+  updateMusicButton();
+}
+
+// All six questions share one loop. A late download must never play over the results.
+function syncChoiceMusic() {
+  if (!audio) return;
+  if (!scenes[current]?.options) {
+    if (choiceMusic) {
+      const {source, gain} = choiceMusic;
+      gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
+      source.stop(audio.currentTime + 0.12);
+      choiceMusic = null;
+      updateMusicButton();
+    }
+    if (current === 0) prepareChoiceMusic();
+    return;
+  }
+  if (choiceMusic) return;
+  if (!musicBuffer) { prepareChoiceMusic(); return; }
+  const source = audio.createBufferSource();
+  const gain = audio.createGain();
+  gain.gain.value = 0;
+  source.buffer = musicBuffer;
+  source.loop = true;
+  source.connect(gain);
+  gain.connect(audio.destination);
+  source.onended = () => { source.disconnect(); gain.disconnect(); };
+  choiceMusic = {source, gain};
+  source.start();
+  updateMusicVolume();
+}
+
+musicButton.addEventListener('click', () => {
+  if (!choiceMusic) return;
+  musicMuted = !musicMuted && audio.state === 'running';
+  if (!musicMuted) enableAudio();
+  updateMusicVolume();
+});
+document.addEventListener('visibilitychange', updateMusicVolume);
 
 function typeDialogue(parts, dialogue, onComplete) {
   const entries = dialogue.map((line, index) => {
@@ -144,13 +220,14 @@ function showScene(index, automatic = false, sharedResult = null) {
     playingImpact = null;
   }
   current = index;
+  if (scene) enableAudio();
+  syncChoiceMusic();
   if (index === scenes.length) {
     // Opening a shared URL never counts as completing a game.
     showResult(sharedResult || fastestResult(), sharedResult === null);
     return;
   }
   if (!result.hidden) closeResult();
-  enableAudio();
   if (!scene) {
     current = -1;
     situationAnswers.clear();

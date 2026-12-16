@@ -138,6 +138,16 @@ body:has(#story:not([hidden]))::before {
   border:1px solid #d0d0d0; outline:1px solid #d0d0d0; outline-offset:-7px;
   background:#000;
 }
+#choice-music {
+  left:70px; bottom:calc(100% + 1px); width:88px; height:76px;
+  justify-content:center; color:white;
+}
+#choice-music svg { width:42px }
+#choice-music .sound-waves, #choice-music:is(:hover,:focus-visible) { color:#00fff3 }
+#choice-music .sound-off { color:#ff3553 }
+#choice-music[data-playing="true"] .sound-off,
+#choice-music:not([data-playing="true"]) .sound-waves { display:none }
+#choice-music:focus-visible { outline:2px solid #00fff3; outline-offset:-4px }
 #countdown {
   position:absolute; right:70px; bottom:calc(100% + 1px); width:148px; height:69px;
   background:url(assets/situation-scroll.webp) -1629px -703px no-repeat;

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karma Simulation</title><link rel="stylesheet" href="style.css?v=choices-10">
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Karma Simulation</title><link rel="stylesheet" href="style.css?v=choices-11">
 <link rel="stylesheet" href="results.css?v=6">
 <link rel="stylesheet" href="about.css?v=3">
 <body>
@@ -197,6 +197,13 @@
   <div id="situation-panel" hidden>
     <p id="situation-text" tabindex="-1"></p>
     <div id="choice-box">
+      <button id="choice-music" type="button" aria-label="배경음악 켜기" hidden>
+        <svg viewBox="0 0 24 20" fill="currentColor" aria-hidden="true">
+          <path d="M1 6h4V4h2V2h2V0h3v20H9v-2H7v-2H5v-2H1z"/>
+          <path class="sound-waves" d="M14 6h2v2h2v4h-2v2h-2v-2h2V8h-2zM17 2h2v2h2v2h2v8h-2v2h-2v2h-2v-2h2v-2h2V6h-2V4h-2z"/>
+          <path class="sound-off" d="M15 6h2v2h-2zm6 0h2v2h-2zm-4 2h4v4h-4zm-2 4h2v2h-2zm6 0h2v2h-2z"/>
+        </svg>
+      </button>
       <span id="countdown" role="timer" aria-label="남은 선택 시간(초)" hidden></span>
       <div id="choices" role="group" aria-label="행동 선택" aria-describedby="situation-text"></div>
     </div>
@@ -257,6 +264,6 @@
 <script src="situation.js?v=choices-8"></script>
 <script src="karma-records.js?v=2"></script>
 <script src="results.js?v=7"></script>
-<script src="intro.js?v=intro-12"></script>
+<script src="intro.js?v=intro-13"></script>
 </body>
 </html>
