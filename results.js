@@ -92,7 +92,7 @@ async function showResult(id) {
   result.hidden = false;
   history.replaceState(null, '', '#result-' + id);
   // Start unrolling only once the artwork is available, also on a shared link.
-  await Promise.allSettled(Array.from(result.querySelectorAll('img'), img => img.decode()));
+  await Promise.allSettled([landscape, ...result.querySelectorAll('img')].map(img => img.decode()));
   if (version !== resultVersion) return;
   result.classList.toggle('use-live-text', !lettering.naturalWidth);
   result.classList.add('is-ready');

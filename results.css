@@ -1,8 +1,15 @@
 /* Result artwork uses the same 1920 by 1080 coordinates as the source sheets. */
-#result { isolation:isolate; overflow:hidden; background:#000 }
+#result { isolation:isolate; overflow:hidden; background:transparent }
 #result:not(.is-ready) { visibility:hidden }
 #result img { position:absolute; display:block; pointer-events:none }
-#result-landscape, .roll-paper img, #result-monk img { inset:0; width:100%; height:100% }
+/* The source sheets include black padding on the right. Extend only the
+   landscape past the viewport and keep the foreground in stage coordinates. */
+#result-landscape {
+  display:none; position:fixed; pointer-events:none; top:0; left:-4%;
+  width:119%; height:100%; object-fit:fill;
+}
+body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
+.roll-paper img, #result-monk img { inset:0; width:100%; height:100% }
 .result-scroll { position:absolute; inset:0; pointer-events:none }
 .roll-bar { left:200px; top:50px; width:785px; height:135px }
 .roll-window { position:absolute; left:200px; top:174px; width:780px; height:906px; overflow:hidden }
@@ -86,8 +93,8 @@
   #stage:has(#result:not([hidden])) {
     width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
   }
-  #result-landscape { object-fit:cover }
-  .result-scroll { left:-50px; transform:scale(.9); transform-origin:top left }
+  #result-landscape { top:auto; bottom:0; height:min(100%, 138vw) }
+  #result .result-scroll { left:-50px; transform:scale(.9); transform-origin:top left }
   .result-copy { left:-970px; top:740px }
   .result-actions { left:145px; top:1420px; width:670px }
   .result-actions button { width:310px; height:86px; font-size:28px }

@@ -1,0 +1,55 @@
+/* Use the same vertical scroll and reveal animation as the result sheets. */
+body:has(#about-screen:not([hidden]))::before {
+  content:""; position:fixed; inset:0; pointer-events:none;
+  background:#000 url(assets/results/18-scene.webp) 65% 0 / 126% 103% no-repeat;
+}
+#about-screen:not(.is-ready) { visibility:hidden }
+.about-scroll { left:82px }
+.about-scroll img, .about-print { position:absolute; display:block }
+.about-print { inset:0; width:100%; height:100% }
+.about-info {
+  position:absolute; left:1140px; top:214px; width:660px;
+  font-family:Bookk,"Apple SD Gothic Neo",sans-serif; word-break:keep-all;
+  color:#f8f8f7;
+}
+#about-heading { display:flex; align-items:center; gap:44px; margin:0; outline:none }
+.about-arrow { width:25px; height:46px }
+.about-headline { display:block; width:311px; height:66px; overflow:visible }
+.about-info p { margin:0 }
+.about-info .about-intro { margin-top:49px; font-size:23px; line-height:31px; letter-spacing:-.75px }
+.about-body { margin-top:43px; font-size:18px; line-height:21px; letter-spacing:-.7px }
+.about-body p + p { margin-top:19px }
+.about-info .about-question { margin-top:44px; font-size:24px; line-height:32px; letter-spacing:-.7px }
+.about-buttons { display:flex; gap:56px; margin:31px 0 0 4px }
+.about-buttons button {
+  position:relative; width:178px; height:51px; border:1.3px solid white;
+  color:white; font:16px/1 Bookk,sans-serif; justify-content:center;
+}
+#about-start { background:white; color:#000; font-weight:bold }
+.about-buttons button:is(:focus-visible,:hover) { outline:2px solid #00fff3; transform:translateY(-3px) }
+.about-buttons button:active { transform:none }
+@media (prefers-reduced-motion:no-preference) {
+  .about-buttons button { transition:transform .13s ease-out }
+  #about-screen.is-ready .about-info { animation:read-sheet .42s .35s both }
+  #about-screen.is-ready .about-glyph {
+    animation:show-letter .32s cubic-bezier(.2,.8,.3,1.25) both;
+    animation-delay:calc(.9s + var(--order) * .33s);
+  }
+}
+@keyframes show-letter {
+  from { opacity:0; transform:translateY(-9px) }
+  to { opacity:1; transform:translateY(0) }
+}
+@media (max-aspect-ratio:4/5) {
+  #stage:has(#about-screen:not([hidden])) {
+    width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
+  }
+  .about-scroll { left:9px; top:6px; transform:scale(.80); transform-origin:top left }
+  .about-info { left:73px; top:835px; width:575px; transform-origin:top left; transform:scale(1.53) }
+  #about-screen.is-ready .about-info { animation:none }
+  .about-buttons { gap:42px; margin-top:27px }
+  .about-buttons button { width:235px; height:62px; font-size:20px }
+  body:has(#about-screen:not([hidden]))::before {
+    background-size:120% 65%; background-position:30% bottom;
+  }
+}

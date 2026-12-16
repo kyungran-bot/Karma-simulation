@@ -151,3 +151,13 @@ body:has(#story:not([hidden]))::before {
 #choices button[aria-pressed="true"] { border-color:#00fff3; box-shadow:0 0 0 2px #00fff3 }
 
 #story[data-situation="situation-2"] #choices button:not([data-choice="c"]) { font-size:26px }
+
+/* Keep the signs fixed over each moving shot. The guide has four different
+   backdrops, so its matching lettering is composited in those keyframes. */
+#temple-signs {
+  display:none; position:absolute; left:514px; top:144px; width:936px; height:489px;
+  pointer-events:none;
+}
+#art:is([src*="beads-panel.gif"],[src*="staff-panel.gif"],[src*="door-walk-panel.gif"],[src*="monk-returns.gif"]) + #temple-signs { display:block }
+#art[src*="door-walk-panel.gif"] + #temple-signs .large-sign { transform:translate(-7px,-6px) }
+#art[src*="door-walk-panel.gif"] + #temple-signs .small-sign { transform:translate(-11px,-4px) }
