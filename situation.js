@@ -2,7 +2,6 @@ const situationPanel = document.querySelector('#situation-panel');
 const situationText = document.querySelector('#situation-text');
 const choices = document.querySelector('#choices');
 const counter = document.querySelector('#countdown');
-const situationStatus = document.querySelector('#situation-status');
 const situationAnswers = new Map();
 let situationTimer;
 let activeSituation;
@@ -24,18 +23,7 @@ function settleSituation(choice, elapsed) {
   clearTimeout(situationTimer);
   activeSituation = null;
   situationAnswers.set(scene.id, {choice, elapsedMs: Math.round(elapsed)});
-  if (choice) {
-    showScene(current + 1);
-    return;
-  }
-  for (const button of choices.children) button.disabled = true;
-  situationStatus.textContent = '선택 시간이 끝났습니다.';
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.textContent = '다시 선택하기';
-  retry.onclick = () => showScene(current);
-  situationStatus.append(' ', retry);
-  retry.focus({preventScroll:true});
+  showScene(current + 1);
 }
 
 function updateSituationTime() {
@@ -65,7 +53,6 @@ function openSituation(scene) {
     line.textContent = text;
     return line;
   }));
-  situationStatus.replaceChildren();
   choices.replaceChildren(...Object.entries(scene.options).map(([key, text]) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -74,7 +61,7 @@ function openSituation(scene) {
     button.hidden = key === 'c';
     button.textContent = text;
     button.onclick = () => {
-      if (!activeSituation) return;
+      if (activeSituation?.scene !== scene) return;
       const elapsed = performance.now() - activeSituation.start;
       if (elapsed >= 50000) { updateSituationTime(); return; }
       if (key === 'c' && elapsed < 7000) return;

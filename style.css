@@ -125,7 +125,7 @@ body:has(#story:not([hidden]))::before {
 #situation-panel { position:absolute; top:616px; left:170px; width:1600px; text-align:center }
 #situation-text {
   display:flex; flex-direction:column; justify-content:center;
-  max-width:1180px; min-height:118px; margin:0 auto 16px;
+  max-width:1180px; min-height:118px; margin:0 auto 60px;
   font:28px/39px Bookk,sans-serif; letter-spacing:-1px; word-break:keep-all; outline:none;
 }
 #situation-text span { display:block }
@@ -145,8 +145,5 @@ body:has(#story:not([hidden]))::before {
 #choices [data-choice="c"] { grid-column:1 / -1; justify-self:center; min-height:49px; padding:4px 42px; background:#535353; border-color:#8d8d8d; font-size:26px }
 #choices button:enabled:is(:hover,:focus-visible) { outline:3px solid #00fff3; outline-offset:3px }
 #choices button[aria-pressed="true"] { border-color:#00fff3; box-shadow:0 0 0 2px #00fff3 }
-#choices:has(:disabled) button[aria-pressed="false"] { opacity:.5 }
-#situation-status { margin:14px 0 0; font:22px/1.3 Bookk,sans-serif; color:#dedede }
-#situation-status button { display:inline; position:static; border-bottom:1px solid; font:inherit; color:white }
 
 #story[data-situation="situation-2"] #choices button:not([data-choice="c"]) { font-size:26px }

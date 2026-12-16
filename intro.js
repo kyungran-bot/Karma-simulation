@@ -86,6 +86,9 @@ function typeDialogue(parts, dialogue, onComplete) {
 function fit() {
   stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
 }
+function sceneArt(scene) {
+  return reducedMotion.matches && scene.still ? scene.still : scene.art;
+}
 function showScene(index) {
   clearTimeout(introTimer);
   closeSituation();
@@ -110,7 +113,7 @@ function showScene(index) {
   title.hidden = true;
   story.hidden = false;
   const scene = scenes[current];
-  const path = 'assets/' + scene.art + (scene.playOnce ? '#entry-' + performance.now() : '');
+  const path = 'assets/' + sceneArt(scene) + (scene.playOnce ? '#entry-' + performance.now() : '');
   if (picture.getAttribute('src') !== path) picture.src = path;
   if (scene.options) { openSituation(scene); return; }
   lines.replaceChildren(...scene.lines.map(line => {
@@ -141,7 +144,7 @@ fit();
 window.addEventListener('resize', fit);
 start.addEventListener('click', advance);
 scrollNext.addEventListener('click', advance);
-for (const art of new Set(scenes.filter(scene => !scene.playOnce).map(scene => scene.art))) {
+for (const art of new Set(scenes.filter(scene => !scene.playOnce).map(sceneArt))) {
   new Image().src = 'assets/' + art;
 }
 // Prepare both frames and the timer font before the first timed choice.
