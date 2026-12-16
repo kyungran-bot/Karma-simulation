@@ -6,11 +6,12 @@ const scrollNext = document.querySelector('#scroll-next');
 const previous = document.querySelector('#previous');
 const picture = document.querySelector('#art');
 const lines = document.querySelector('#lines');
-const firstChoiceIndex = scenes.findIndex(scene => scene.options);
-const introHoldMs = 2500;
+const dialogueHoldMs = 2500;
+const monkReturnMs = 8510;
 let current = -1;
 let typingFrame = 0;
-let introTimer;
+let dialogueTimer;
+let returnArtTimer;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let audio;
@@ -90,8 +91,14 @@ function sceneArt(scene) {
   if (scene.art === 'monk-guide.gif') return 'monk-guide.gif?v=2';
   return reducedMotion.matches && scene.still ? scene.still : scene.art;
 }
-function showScene(index) {
-  clearTimeout(introTimer);
+function showScene(index, automatic = false) {
+  clearTimeout(dialogueTimer);
+  const scene = scenes[index];
+  // Keep the monk's entrance playing across automatic dialogue changes.
+  if (!automatic || scene?.art !== 'beads-panel.gif') {
+    clearTimeout(returnArtTimer);
+    returnArtTimer = null;
+  }
   closeSituation();
   cancelAnimationFrame(typingFrame);
   if (playingImpact) {
@@ -101,9 +108,7 @@ function showScene(index) {
   }
   enableAudio();
   current = index;
-  const isIntro = current >= 0 && current < firstChoiceIndex;
-  story.classList.toggle('is-intro', isIntro);
-  if (current < 0 || current >= scenes.length) {
+  if (!scene) {
     current = -1;
     story.hidden = true;
     title.hidden = false;
@@ -113,9 +118,16 @@ function showScene(index) {
   drops.replaceChildren();
   title.hidden = true;
   story.hidden = false;
-  const scene = scenes[current];
-  const path = 'assets/' + sceneArt(scene) + (scene.playOnce ? '#entry-' + performance.now() : '');
-  if (picture.getAttribute('src') !== path) picture.src = path;
+  if (!returnArtTimer) {
+    const path = 'assets/' + sceneArt(scene) + (scene.playOnce ? '#entry-' + performance.now() : '');
+    if (picture.getAttribute('src') !== path) picture.src = path;
+  }
+  if (scene.id === 'monk-return') {
+    returnArtTimer = setTimeout(() => {
+      returnArtTimer = null;
+      if (scenes[current] !== scene) picture.src = 'assets/' + sceneArt(scenes[current]);
+    }, monkReturnMs);
+  }
   if (scene.options) { openSituation(scene); return; }
   lines.replaceChildren(...scene.lines.map(line => {
     const part = document.createElement('span');
@@ -126,9 +138,9 @@ function showScene(index) {
     if (line.dim) part.style.opacity = '0.6';
     return part;
   }));
-  typeDialogue([...lines.children], scene.lines, isIntro ? () => {
-    introTimer = setTimeout(advance, introHoldMs);
-  } : null);
+  typeDialogue([...lines.children], scene.lines, () => {
+    dialogueTimer = setTimeout(() => showScene(current + 1, true), dialogueHoldMs);
+  });
   const action = current === scenes.length - 1 ? '타이틀로 돌아가기' : scenes[current + 1]?.options ? '첫 번째 상황으로' : '다음 대사';
   story.setAttribute('aria-label', scene.lines.map(line => line.text).join(' ') + ' · ' + action);
   scrollNext.setAttribute('aria-label', action);

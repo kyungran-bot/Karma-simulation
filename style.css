@@ -90,7 +90,7 @@ body:has(#story:not([hidden]))::before {
 }
 #story { background: transparent url(assets/intro-scroll-frame.webp) center / 100% 100% no-repeat }
 /* The frame artwork includes a static timer badge just above the dialogue border. */
-#story.is-intro::before {
+#story:not(.is-situation)::before {
   content: "";
   position: absolute;
   left: 1620px; top: 696px; width: 166px; height: 76px;
@@ -122,7 +122,11 @@ body:has(#story:not([hidden]))::before {
 }
 #story.is-situation #art { object-fit:contain; background:#070709; outline:3px solid #f5f5f2; outline-offset:-3px }
 [hidden] { display:none !important }
-#situation-panel { position:absolute; top:616px; left:170px; width:1600px; text-align:center }
+#situation-panel {
+  position:absolute; left:170px; width:1600px; text-align:center;
+  /* Add 20 stage pixels, keeping at least 10 screen pixels down to 320px wide. */
+  top:calc(616px + clamp(20px, 10px / var(--scale, 1), 60px));
+}
 #situation-text {
   display:flex; flex-direction:column; justify-content:center;
   max-width:1180px; min-height:118px; margin:0 auto 60px;
