@@ -1,5 +1,16 @@
-const gameView = document.querySelector('#game-view');
 const stage = document.querySelector('#stage');
+let gameView = document.querySelector('#game-view');
+// Pages can serve the previous HTML alongside newly deployed scripts.
+if (!gameView) {
+  gameView = document.createElement('div');
+  gameView.id = 'game-view';
+  stage.before(gameView);
+  gameView.append(stage, document.querySelector('#title-drops'));
+  for (const file of ['style.css', 'about.css']) {
+    const sheet = document.querySelector('link[href^="' + file + '"]');
+    if (sheet) sheet.href = file + '?v=landscape-1';
+  }
+}
 const title = document.querySelector('#title');
 const story = document.querySelector('#story');
 const start = document.querySelector('#start');
