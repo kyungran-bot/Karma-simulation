@@ -133,7 +133,9 @@ function hideNote() {
   monkWords.textContent = '';
 }
 
-monk.addEventListener('pointerenter', event => {
+// A stationary pointer over the last choice can be above the incoming monk.
+// Wait for actual movement over the figure, not a layout-induced pointerenter.
+monk.addEventListener('pointermove', event => {
   if (event.pointerType === 'mouse') showNote();
 });
 monk.addEventListener('pointerleave', event => {

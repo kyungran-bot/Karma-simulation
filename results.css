@@ -36,7 +36,13 @@
   width:100%; padding:8px; border:1px solid white; background:black;
   color:white; font-size:18px; user-select:text; cursor:text;
 }
-#result-monk { left:1010px; top:765px; width:375px; height:315px }
+#result-monk { left:1010px; top:765px; width:375px; height:315px; pointer-events:none }
+/* Include the staff, head and robe, leaving the empty corners inactive. */
+#result-monk::before {
+  content:""; position:absolute; inset:0; pointer-events:auto;
+  clip-path:polygon(2% 100%, 5% 76%, 20% 57%, 22% 4%, 31% 4%, 33% 49%, 43% 42%,
+                    43% 17%, 50% 8%, 62% 8%, 70% 17%, 70% 41%, 83% 51%, 97% 79%, 98% 100%);
+}
 #result-monk img { transform-origin:bottom center; transition:transform 180ms ease-out }
 #result-monk[aria-expanded="true"] img { transform:scale(1.06) }
 #result-monk:focus-visible { outline:2px solid #00fff3; outline-offset:-3px }
@@ -71,8 +77,8 @@
   to { transform:none }
 }
 @keyframes read-sheet {
-  from { opacity:0; transform:translateY(12px) }
-  to { opacity:1; transform:none }
+  from { visibility:hidden; opacity:0; transform:translateY(12px) }
+  to { visibility:visible; opacity:1; transform:none }
 }
 
 /* Keep a shared result readable when opened from a phone in portrait. */
@@ -81,7 +87,7 @@
     width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
   }
   #result-landscape { object-fit:cover }
-  .result-scroll { left:480px; margin-left:-530px; transform:scale(.9); transform-origin:top left }
+  .result-scroll { left:-50px; transform:scale(.9); transform-origin:top left }
   .result-copy { left:-970px; top:740px }
   .result-actions { left:145px; top:1420px; width:670px }
   .result-actions button { width:310px; height:86px; font-size:28px }
