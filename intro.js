@@ -87,6 +87,7 @@ function fit() {
   stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
 }
 function sceneArt(scene) {
+  if (scene.art === 'monk-guide.gif') return 'monk-guide.gif?v=2';
   return reducedMotion.matches && scene.still ? scene.still : scene.art;
 }
 function showScene(index) {

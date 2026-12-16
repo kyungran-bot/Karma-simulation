@@ -105,7 +105,7 @@ body:has(#story:not([hidden]))::before {
 .scroll-handle:focus:not(:focus-visible) { outline:none }
 .scroll-handle:focus-visible { outline:2px solid #00fff3; outline-offset:2px }
 
-#art[src*="monk-returns.gif"], #art[src$="door-walk-panel.gif"], #art[src$="monk-guide.gif"] {
+#art[src*="monk-returns.gif"], #art[src$="door-walk-panel.gif"], #art[src*="monk-guide.gif"] {
   outline: 3px solid #f5f5f2;
   outline-offset: -3px;
 }
