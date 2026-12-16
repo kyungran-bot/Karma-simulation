@@ -2,13 +2,19 @@
 #result { isolation:isolate; overflow:hidden; background:transparent }
 #result:not(.is-ready) { visibility:hidden }
 #result img { position:absolute; display:block; pointer-events:none }
-/* The source sheets include black padding on the right. Extend only the
-   landscape past the viewport and keep the foreground in stage coordinates. */
+/* Use the deer sheet for all endings. Keep the upper clouds and left hills
+   at their original size and line the backdrop up with the centered stage. */
 #result-landscape {
-  display:none; position:fixed; pointer-events:none; top:0; left:-4%;
-  width:119%; height:100%; object-fit:fill;
+  display:none; position:fixed; inset:0; margin:auto 0; pointer-events:none;
+  height:min(100%, 56.25vw); overflow:hidden;
 }
 body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
+#result-landscape img { position:absolute; top:0; left:0; width:100%; height:100% }
+/* The two peaks at x=1180 and x=1614 in the 1920px source land at
+   x=1087 and x=1708. The crop falls in the empty sky between the ranges. */
+#result-landscape .right-ridge {
+  left:-31.25%; width:143%; clip-path:inset(40% 0 0 50%);
+}
 .roll-paper img, #result-monk img { inset:0; width:100%; height:100% }
 .result-scroll { position:absolute; inset:0; pointer-events:none }
 .roll-bar { left:200px; top:50px; width:785px; height:135px }
@@ -93,7 +99,7 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
   #stage:has(#result:not([hidden])) {
     width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
   }
-  #result-landscape { top:auto; bottom:0; height:min(100%, 138vw) }
+  #result-landscape { top:auto; height:min(100%, 108vw) }
   #result .result-scroll { left:-50px; transform:scale(.9); transform-origin:top left }
   .result-copy { left:-970px; top:740px }
   .result-actions { left:145px; top:1420px; width:670px }

@@ -1,55 +1,87 @@
-/* Use the same vertical scroll and reveal animation as the result sheets. */
-body:has(#about-screen:not([hidden]))::before {
-  content:""; position:fixed; inset:0; pointer-events:none;
-  background:#000 url(assets/results/18-scene.webp) 41% 0 / 126% 103% no-repeat;
+/* The two menu pages share the result scroll animation and letter timing. */
+.info-screen { isolation:isolate }
+.info-screen:not(.is-ready) { visibility:hidden }
+.info-screen::before, #about-screen::after {
+  content:""; position:absolute; z-index:-1; top:0; left:50%; height:100%;
+  width:calc(100vw / var(--scale)); transform:translateX(-50%); pointer-events:none;
+  background:#000 center / 100% 100% no-repeat;
 }
-#about-screen:not(.is-ready) { visibility:hidden }
+#about-screen::before, #about-screen::after {
+  background-image:url(assets/results/18-scene.webp);
+  background-position:41% bottom; background-size:126% 100%;
+}
+/* Widen the right-hand mountains independently. The join stays behind the paper. */
+#about-screen::after {
+  clip-path:inset(0 0 0 40%); background-position:70% bottom; background-size:138% 86%;
+}
 .about-scroll { left:82px }
-.about-scroll img, .about-print { position:absolute; display:block }
+.info-screen img, .about-print { position:absolute; display:block }
 .about-print { inset:0; width:100%; height:100% }
 .about-info {
-  position:absolute; left:1140px; top:214px; width:660px;
+  position:absolute; left:1140px; top:214px; width:660px; isolation:isolate;
   font-family:Bookk,"Apple SD Gothic Neo",sans-serif; word-break:keep-all;
-  color:#f8f8f7;
+  color:#fff; -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision;
 }
-#about-heading { display:flex; align-items:center; gap:44px; margin:0; outline:none }
+/* Fade the scenery to solid black underneath the copy, never the type itself. */
+.about-info::before {
+  content:""; position:absolute; inset:-14px -10px 72px -12px; z-index:-1;
+  background:#000; box-shadow:0 0 36px 18px #000; pointer-events:none;
+}
+.info-content h1 { margin:0; outline:none; --x:0px; --y:0px }
+#about-heading { display:flex; align-items:center; gap:44px; --letter-ink:#fff; --top:140px }
 .about-arrow { width:25px; height:46px }
 .about-headline { display:block; width:311px; height:66px; overflow:visible }
-.about-info p { margin:0 }
-.about-info .about-intro { margin-top:49px; font-size:23px; line-height:31px; letter-spacing:-.75px }
-.about-body { margin-top:43px; font-size:18px; line-height:21px; letter-spacing:-.7px }
-.about-body p + p { margin-top:19px }
-.about-info .about-question { margin-top:44px; font-size:24px; line-height:32px; letter-spacing:-.7px }
+.about-headline rect[fill="#00fff3"] { fill:#006763; stroke:#00fff3; stroke-width:.65 }
+.about-info p { margin:0; -webkit-text-stroke:.26px currentColor }
+.about-info .about-intro { margin-top:49px; font-size:23px; line-height:31px; letter-spacing:-.6px }
+.about-body { margin-top:41px; font-size:19px; line-height:23px; letter-spacing:-.35px }
+.about-body p + p { margin-top:18px }
+.about-info .about-question { margin-top:40px; font-size:24px; line-height:32px; letter-spacing:-.6px }
 .about-buttons { display:flex; gap:56px; margin:31px 0 0 4px }
 .about-buttons button {
-  position:relative; width:178px; height:51px; border:1.3px solid white;
-  color:white; font:16px/1 Bookk,sans-serif; justify-content:center;
+  position:relative; width:178px; height:51px; border:1.3px solid #fff; background:#000;
+  color:#fff; font:16px/1 Bookk,sans-serif; justify-content:center;
 }
-#about-start { background:white; color:#000; font-weight:bold }
-.about-buttons button:is(:focus-visible,:hover) { outline:2px solid #00fff3; transform:translateY(-3px) }
-.about-buttons button:active { transform:none }
+#about-start { background:#b90021; font-weight:bold }
+
+/* Original 1920 × 1080 Illustrator coordinates for How to play. */
+#how-to-play-screen::before { background-image:url(assets/how-to-play/ink-mountains.png) }
+.how-scroll .roll-window { left:250px; top:174px; width:680px; height:840px }
+.how-scroll .roll-paper { top:-14px; width:680px; height:820px }
+.how-scroll .roll-bar { left:190px; width:800px; height:140px }
+.how-info { position:absolute; left:1080px; top:175px; width:640px; height:754px }
+#how-to-play-heading svg { display:block; width:640px; height:94px; overflow:visible; --top:212px }
+.how-steps { top:115px; left:0; width:640px; height:530px }
+.how-info button { top:691px; width:180px; height:53px }
+.how-info button img { inset:0; width:100%; height:100% }
+#how-to-play-home { left:168px }
+#how-to-play-start { left:402px }
+
+.info-content button:is(:focus-visible,:hover) { outline:2px solid #00fff3; transform:translateY(-3px) }
+.info-content button:active { transform:none }
 @media (prefers-reduced-motion:no-preference) {
-  .about-buttons button { transition:transform .13s ease-out }
-  #about-screen.is-ready .about-info { animation:read-sheet .42s .35s both }
-  #about-screen.is-ready .about-glyph {
-    animation:show-letter .32s cubic-bezier(.2,.8,.3,1.25) both;
-    animation-delay:calc(.9s + var(--order) * .33s);
+  .info-content button { transition:transform .13s ease-out }
+  .info-screen.is-ready .info-content { animation:read-sheet .42s .35s backwards }
+  /* The whole square and its glyph share the title screen's bounce. */
+  .info-screen.is-ready .title-tile {
+    animation:tile-drop 600ms linear both;
+    animation-delay:calc(1250ms + var(--order) * 480ms);
   }
-}
-@keyframes show-letter {
-  from { opacity:0; transform:translateY(-9px) }
-  to { opacity:1; transform:translateY(0) }
 }
 @media (max-aspect-ratio:4/5) {
-  #stage:has(#about-screen:not([hidden])) {
+  #stage:has(.info-screen:not([hidden])) {
     width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
   }
-  .about-scroll { left:9px; top:6px; transform:scale(.80); transform-origin:top left }
-  .about-info { left:73px; top:835px; width:575px; transform-origin:top left; transform:scale(1.53) }
-  #about-screen.is-ready .about-info { animation:none }
+  .info-screen::before, #about-screen::after {
+    width:calc(100vw / var(--portrait-scale)); background-size:116% 60%; background-position:center bottom;
+  }
+  #about-screen::after { display:none }
+  .info-screen .result-scroll, .info-content { transform-origin:top left }
+  .about-scroll { left:9px; top:6px; transform:scale(.80) }
+  .about-info { left:52px; top:835px; width:620px; transform:scale(1.38) }
   .about-buttons { gap:42px; margin-top:27px }
   .about-buttons button { width:235px; height:62px; font-size:20px }
-  body:has(#about-screen:not([hidden]))::before {
-    background-size:120% 65%; background-position:30% bottom;
-  }
+  .how-scroll { left:-48px; top:-12px; transform:scale(.90) }
+  .how-info { left:60px; top:875px; transform:scale(1.31) }
+  .info-screen.is-ready .info-content { animation:none }
 }

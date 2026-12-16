@@ -77,7 +77,6 @@ function prepareResult(id) {
   if (preparedId === id) return;
   preparedId = id;
   const prefix = 'assets/results/' + id;
-  landscape.src = prefix + '-scene.webp';
   resultArt.src = prefix + '.svg';
   lettering.src = prefix + '-text.svg';
 }
@@ -92,7 +91,8 @@ async function showResult(id) {
   result.hidden = false;
   history.replaceState(null, '', '#result-' + id);
   // Start unrolling only once the artwork is available, also on a shared link.
-  await Promise.allSettled([landscape, ...result.querySelectorAll('img')].map(img => img.decode()));
+  const images = [...landscape.querySelectorAll('img'), ...result.querySelectorAll('img')];
+  await Promise.allSettled(images.map(img => img.decode()));
   if (version !== resultVersion) return;
   result.classList.toggle('use-live-text', !lettering.naturalWidth);
   result.classList.add('is-ready');

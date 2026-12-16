@@ -2,9 +2,13 @@ const stage = document.querySelector('#stage');
 const title = document.querySelector('#title');
 const story = document.querySelector('#story');
 const start = document.querySelector('#start');
-const aboutButton = document.querySelector('#about');
-const aboutScreen = document.querySelector('#about-screen');
-const aboutHeading = document.querySelector('#about-heading');
+const infoPages = ['about', 'how-to-play'].map(name => ({
+  hash: '#' + name,
+  button: document.querySelector('#' + name),
+  screen: document.querySelector('#' + name + '-screen'),
+  heading: document.querySelector('#' + name + '-heading')
+}));
+let activeInfo = null;
 const scrollNext = document.querySelector('#scroll-next');
 const previous = document.querySelector('#previous');
 const picture = document.querySelector('#art');
@@ -95,29 +99,36 @@ function sceneArt(scene) {
   if (scene.art === 'monk-guide.gif') return 'monk-guide.gif?v=3';
   return reducedMotion.matches && scene.still ? scene.still : scene.art;
 }
-async function showAbout() {
-  if (!aboutScreen.hidden) return;
-  if (!story.hidden || !result.hidden) showScene(-1);
-  drops.replaceChildren();
-  title.hidden = true;
-  aboutScreen.hidden = false;
-  await Promise.allSettled(Array.from(aboutScreen.querySelectorAll('img'), img => img.decode()));
-  if (aboutScreen.hidden) return;
-  aboutScreen.classList.add('is-ready');
-  aboutHeading.focus({preventScroll:true});
+function hideInfo() {
+  if (!activeInfo) return;
+  activeInfo.screen.hidden = true;
+  activeInfo.screen.classList.remove('is-ready');
+  activeInfo = null;
 }
 
-function leaveAbout(play) {
+async function showInfo(page) {
+  if (activeInfo === page) return;
+  hideInfo();
+  if (!story.hidden || !result.hidden) showScene(-1);
+  activeInfo = page;
+  drops.replaceChildren();
+  title.hidden = true;
+  page.screen.hidden = false;
+  await Promise.allSettled(Array.from(page.screen.querySelectorAll('img'), img => img.decode()));
+  if (activeInfo !== page) return;
+  page.screen.classList.add('is-ready');
+  page.heading.focus({preventScroll:true});
+}
+
+function leaveInfo(play) {
+  const opener = activeInfo.button;
   history.replaceState(null, '', location.pathname + location.search);
   showScene(play ? 0 : -1);
-  if (!play) aboutButton.focus({preventScroll:true});
+  if (!play) opener.focus({preventScroll:true});
 }
 
 function showScene(index, automatic = false, sharedResult = null) {
-  if (!aboutScreen.hidden) {
-    aboutScreen.hidden = true;
-    aboutScreen.classList.remove('is-ready');
-  }
+  hideInfo();
   clearTimeout(dialogueTimer);
   const scene = scenes[index];
   // Keep the monk's entrance playing across automatic dialogue changes.
@@ -189,14 +200,16 @@ previous.addEventListener('click', () => {
 fit();
 window.addEventListener('resize', fit);
 start.addEventListener('click', advance);
-aboutButton.addEventListener('click', () => {
-  history.pushState(null, '', '#about');
-  showAbout();
-});
-document.querySelector('#about-home').addEventListener('click', () => leaveAbout(false));
-document.querySelector('#about-start').addEventListener('click', () => leaveAbout(true));
+for (const page of infoPages) {
+  page.button.addEventListener('click', () => {
+    history.pushState(null, '', page.hash);
+    showInfo(page);
+  });
+  document.querySelector(page.hash + '-home').addEventListener('click', () => leaveInfo(false));
+  document.querySelector(page.hash + '-start').addEventListener('click', () => leaveInfo(true));
+}
 document.addEventListener('keydown', event => {
-  if (!aboutScreen.hidden && event.key === 'Escape') leaveAbout(false);
+  if (activeInfo && event.key === 'Escape') leaveInfo(false);
 });
 scrollNext.addEventListener('click', advance);
 for (const art of new Set(scenes.filter(scene => !scene.playOnce).map(sceneArt))) {
@@ -242,12 +255,14 @@ document.addEventListener('click', event => {
 
 const entryArt = {'#guide':'monk-guide.gif', '#monk':'beads-panel.gif', '#door':'door-walk-panel.gif', '#staff':'staff-panel.gif', '#vortex':'vortex-panel.gif'}[location.hash];
 const entryIndex = scenes.findIndex(scene => scene.art === entryArt || (scene.id && '#' + scene.id === location.hash));
-if (location.hash === '#about') showAbout();
+const entryInfo = infoPages.find(page => page.hash === location.hash);
+if (entryInfo) showInfo(entryInfo);
 else if (sharedResultId()) showScene(scenes.length, false, sharedResultId());
 else if (entryIndex >= 0) showScene(entryIndex);
 window.addEventListener('hashchange', () => {
   const id = sharedResultId();
+  const page = infoPages.find(item => item.hash === location.hash);
   if (id) showScene(scenes.length, false, id);
-  else if (location.hash === '#about') showAbout();
-  else if (!result.hidden || !aboutScreen.hidden) showScene(-1);
+  else if (page) showInfo(page);
+  else if (!result.hidden || activeInfo) showScene(-1);
 });
