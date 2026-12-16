@@ -144,6 +144,10 @@ scrollNext.addEventListener('click', advance);
 for (const art of new Set(scenes.filter(scene => !scene.playOnce).map(scene => scene.art))) {
   new Image().src = 'assets/' + art;
 }
+// Prepare both frames and the timer font before the first timed choice.
+new Image().src = 'assets/intro-scroll-frame.webp';
+new Image().src = 'assets/situation-scroll.webp';
+document.fonts?.load('22px PressStart').catch(() => {});
 
 const drops = document.querySelector('#title-drops');
 let mintFront = false;
