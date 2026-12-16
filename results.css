@@ -59,12 +59,10 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
   width:100%; padding:8px; border:1px solid white; background:black;
   color:white; font-size:18px; user-select:text; cursor:text;
 }
-/* Expand the hit area only after a real hover, to bridge the gap to Home. */
-#monk-area { position:absolute; inset:0; pointer-events:none }
-#monk-area:has(#monk-note:not([hidden]))::before {
-  content:""; position:absolute; inset:765px 40px 0 1010px; pointer-events:auto;
-}
-#result-monk { left:1010px; top:765px; width:375px; height:315px; pointer-events:none }
+/* Keep the path to Home inside one hit area after the figure opens the note. */
+#monk-area { position:absolute; inset:765px 40px 0 1010px; pointer-events:none }
+#monk-area:has(#monk-note:not([hidden])) { pointer-events:auto }
+#result-monk { left:0; top:0; width:375px; height:315px; pointer-events:none }
 /* Include the staff, head and robe, leaving the empty corners inactive. */
 #result-monk::before {
   content:""; position:absolute; inset:0; pointer-events:auto;
@@ -75,7 +73,7 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
 #result-monk[aria-expanded="true"] img { transform:scale(1.06) }
 #result-monk:focus-visible { outline:2px solid #00fff3; outline-offset:-3px }
 #monk-note {
-  position:absolute; left:1401px; top:889px; width:463px; height:158px;
+  position:absolute; left:391px; top:124px; width:463px; height:158px;
   border:1px solid white; background:rgb(0 0 0 / .4); pointer-events:auto;
   display:grid; grid-template-columns:63px auto; padding:22px 0 0 47px;
   font:15.69px/22px Bookk,sans-serif; white-space:pre;
@@ -124,9 +122,9 @@ body:has(#result.is-ready:not([hidden])) #result-landscape { display:block }
   .result-actions button { width:310px; height:86px; font-size:28px }
   #result-message, #result-link { font-size:24px }
   #result-link { position:relative; z-index:1 }
-  #monk-area:has(#monk-note:not([hidden]))::before { inset:1530px 0 0 }
+  #monk-area { inset:1530px 0 0 }
   #result-home { width:342px; height:76px; font-size:27px }
-  #result-monk { left:20px; top:1565px }
-  #monk-note { left:410px; top:1665px;
+  #result-monk { left:20px; top:35px }
+  #monk-note { left:410px; top:135px;
     width:530px; height:180px; padding:24px 0 0 32px; font-size:20px; line-height:26px }
 }
