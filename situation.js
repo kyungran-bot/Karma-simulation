@@ -2,7 +2,14 @@ const situationPanel = document.querySelector('#situation-panel');
 const situationText = document.querySelector('#situation-text');
 const choices = document.querySelector('#choices');
 const counter = document.querySelector('#countdown');
+const progress = document.querySelector('#situation-progress');
 const situationAnswers = new Map();
+const firstSituation = scenes.findIndex(scene => scene.options);
+const situationCount = scenes.filter(scene => scene.options).length;
+const roundDuration = 50000;
+const thirdChoiceDelay = 7000;
+let roundDeadline = null;
+let timeAtFinish = null;
 let situationTimer;
 let activeSituation;
 
@@ -18,25 +25,37 @@ function closeSituation() {
   picture.alt = '';
 }
 
-function settleSituation(choice, elapsed) {
-  const { scene } = activeSituation;
+function resetRound() {
   clearTimeout(situationTimer);
-  activeSituation = null;
-  situationAnswers.set(scene.id, {choice, elapsedMs: elapsed});
-  showScene(current + 1);
+  roundDeadline = timeAtFinish = null;
+  situationAnswers.clear();
 }
 
+// Leaving a question changes its reaction time, never the round's deadline.
 function updateSituationTime() {
-  if (!activeSituation) return;
-  const elapsed = performance.now() - activeSituation.start;
-  const remaining = Math.max(0, Math.ceil((50000 - elapsed) / 1000));
-  counter.textContent = String(remaining);
-  if (elapsed >= 7000) choices.querySelector('[data-choice="c"]').hidden = false;
-  if (!remaining) {
-    settleSituation(null, 50000);
+  clearTimeout(situationTimer);
+  if (roundDeadline === null) return;
+  const now = performance.now();
+  const left = roundDeadline - now;
+  if (left <= 0) {
+    counter.textContent = '0';
+    showScene(TIME_UP);
     return;
   }
-  situationTimer = setTimeout(updateSituationTime, (Math.floor(elapsed / 1000) + 1) * 1000 - elapsed);
+  if (!activeSituation) {
+    // Going back to the monk after the clock started must not buy extra time.
+    situationTimer = setTimeout(updateSituationTime, Math.ceil(left));
+    return;
+  }
+  const seconds = Math.ceil(left / 1000);
+  counter.textContent = String(seconds);
+  counter.classList.toggle('is-urgent', seconds <= 10);
+  const untilThird = activeSituation.start + thirdChoiceDelay - now;
+  if (untilThird <= 0) choices.querySelector('[data-choice="c"]').hidden = false;
+  // A question can open between ticks. Wake for either the next tick or C.
+  const nextTick = left - (seconds - 1) * 1000;
+  const delay = untilThird > 0 ? Math.min(nextTick, untilThird) : nextTick;
+  situationTimer = setTimeout(updateSituationTime, Math.ceil(delay));
 }
 
 function openSituation(scene) {
@@ -48,11 +67,19 @@ function openSituation(scene) {
   scrollNext.hidden = true;
   situationPanel.hidden = false;
   counter.hidden = false;
+  progress.textContent = (current - firstSituation + 1) + ' / ' + situationCount;
   situationText.replaceChildren(...scene.prompt.map(text => {
     const line = document.createElement('span');
     line.textContent = text;
     return line;
   }));
+  const question = {scene, start: performance.now()};
+  if (roundDeadline === null) {
+    // Returning from a finished round to revise the last answer restores only unused time.
+    roundDeadline = question.start + (timeAtFinish ?? roundDuration);
+    timeAtFinish = null;
+  }
+  activeSituation = question;
   choices.replaceChildren(...Object.entries(scene.options).map(([key, text]) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -61,17 +88,23 @@ function openSituation(scene) {
     button.hidden = key === 'c';
     button.textContent = text;
     button.onclick = () => {
-      if (activeSituation?.scene !== scene) return;
-      const elapsed = performance.now() - activeSituation.start;
-      if (elapsed >= 50000) { updateSituationTime(); return; }
-      if (key === 'c' && elapsed < 7000) return;
-      counter.textContent = String(Math.ceil((50000 - elapsed) / 1000));
-      settleSituation(key, elapsed);
+      if (activeSituation !== question) return;
+      const now = performance.now();
+      // A throttled timeout must not allow a late click to win.
+      if (now >= roundDeadline) { updateSituationTime(); return; }
+      const elapsedMs = now - question.start;
+      if (key === 'c' && elapsedMs < thirdChoiceDelay) return;
+      situationAnswers.set(scene.id, {choice:key, elapsedMs});
+      if (!scenes[current + 1]?.options) {
+        // The last click finishes the round, before the closing dialogue.
+        timeAtFinish = roundDeadline - now;
+        roundDeadline = null;
+      }
+      showScene(current + 1);
     };
     return button;
   }));
   situationAnswers.delete(scene.id);
-  activeSituation = {scene, start: performance.now()};
-  updateSituationTime();
   situationText.focus({preventScroll:true});
+  updateSituationTime();
 }

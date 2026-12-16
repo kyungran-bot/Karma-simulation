@@ -241,7 +241,7 @@ const scenes = [
         "dim": false
       },
       {
-        "text": "내가 몇가지 상황들을 보여줄걸세.",
+        "text": "내가 여섯 가지 상황을 보여 주겠네.",
         "x": 970,
         "y": 865,
         "center": true,
@@ -306,7 +306,7 @@ const scenes = [
         "dim": false
       },
       {
-        "text": "그럼 시작하겠네",
+        "text": "50초 안에 여섯 가지 선택을 모두 마쳐야 하네.",
         "x": 970,
         "y": 865,
         "center": true,

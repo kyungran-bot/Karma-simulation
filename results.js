@@ -69,7 +69,7 @@ let showFirstArrival = true;
 let shareTimer;
 
 function fastestResult() {
-  // Ignore skipped choices. The first scene wins exact ties.
+  // Rank individual decision times. The first scene wins exact ties.
   let bestTime = Infinity;
   let winner;
   for (const scene of scenes) {
@@ -80,7 +80,7 @@ function fastestResult() {
       winner = scene.outcomes[answer.choice];
     }
   }
-  // No action in any scene corresponds to holding the wheel still.
+  // Fallback for direct previews of the closing dialogue without a playthrough.
   return winner || '16';
 }
 
@@ -237,12 +237,12 @@ document.addEventListener('pointerdown', event => {
 });
 
 function leaveResult(index) {
-  situationAnswers.clear();
+  resetRound();
   history.replaceState(null, '', location.pathname + location.search);
   showScene(index);
 }
 document.querySelector('#result-home').addEventListener('click', () => leaveResult(-1));
-document.querySelector('#result-replay').addEventListener('click', () => leaveResult(scenes.findIndex(scene => scene.options)));
+document.querySelector('#result-replay').addEventListener('click', () => leaveResult(firstSituation));
 
 function closeShareOptions() {
   shareOptions.hidden = true;

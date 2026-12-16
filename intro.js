@@ -14,6 +14,18 @@ if (!gameView) {
 const title = document.querySelector('#title');
 const story = document.querySelector('#story');
 const start = document.querySelector('#start');
+const failScreen = document.querySelector('#fail-screen');
+const failHeading = document.querySelector('#fail-heading');
+const TIME_UP = -2;
+// A cached document may be missing the new timer and failure controls.
+// Request the current markup once, keeping result and guide links intact.
+if (!failScreen) {
+  const fresh = new URL(location.href);
+  if (!fresh.searchParams.has('round')) {
+    fresh.searchParams.set('round', '50');
+    location.replace(fresh.href);
+  }
+}
 const infoPages = ['about', 'how-to-play'].map(name => ({
   hash: '#' + name,
   button: document.querySelector('#' + name),
@@ -143,7 +155,10 @@ musicButton.addEventListener('click', () => {
   if (!musicMuted) enableAudio();
   updateMusicVolume();
 });
-document.addEventListener('visibilitychange', updateMusicVolume);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) updateSituationTime();
+  updateMusicVolume();
+});
 
 function typeDialogue(parts, dialogue, onComplete) {
   const entries = dialogue.map((line, index) => {
@@ -205,7 +220,7 @@ function hideInfo() {
 async function showInfo(page) {
   if (activeInfo === page) return;
   hideInfo();
-  if (!story.hidden || !result.hidden) showScene(-1);
+  if (!story.hidden || !result.hidden || !failScreen.hidden) showScene(-1);
   activeInfo = page;
   drops.replaceChildren();
   title.hidden = true;
@@ -239,10 +254,12 @@ function showScene(index, automatic = false, sharedResult = null) {
     playingImpact.disconnect();
     playingImpact = null;
   }
+  failScreen.hidden = true;
   current = index;
   if (scene) enableAudio();
   syncChoiceMusic();
   if (index === scenes.length) {
+    roundDeadline = null;
     // Opening a shared URL never counts as completing a game.
     showResult(sharedResult || fastestResult(), sharedResult === null);
     fit();
@@ -253,9 +270,16 @@ function showScene(index, automatic = false, sharedResult = null) {
     fit();
   }
   if (!scene) {
-    current = -1;
-    situationAnswers.clear();
+    resetRound();
     story.hidden = true;
+    if (index === TIME_UP) {
+      history.replaceState(null, '', '#fail');
+      title.hidden = true;
+      failScreen.hidden = false;
+      failHeading.focus({preventScroll:true});
+      return;
+    }
+    current = -1;
     title.hidden = false;
     start.focus({preventScroll:true});
     return;
@@ -275,6 +299,10 @@ function showScene(index, automatic = false, sharedResult = null) {
     }, monkReturnMs);
   }
   if (scene.options) { openSituation(scene); return; }
+  if (roundDeadline !== null) {
+    updateSituationTime();
+    if (current === TIME_UP) return;
+  }
   lines.replaceChildren(...scene.lines.map(line => {
     const part = document.createElement('span');
     part.textContent = line.text;
@@ -294,11 +322,16 @@ function showScene(index, automatic = false, sharedResult = null) {
   if (!story.contains(document.activeElement)) scrollNext.focus({preventScroll:true});
 }
 function advance() {
+  if (current === TIME_UP || activeSituation) return;
   showScene(current + 1);
 }
 previous.addEventListener('click', () => {
+  if (story.hidden) return;
   showScene(current - 1);
 });
+document.querySelector('#fail-retry')?.addEventListener('click', () => leaveResult(firstSituation));
+document.querySelector('#fail-home')?.addEventListener('click', () => leaveResult(-1));
+window.addEventListener('pageshow', updateSituationTime);
 fit();
 window.addEventListener('resize', fit);
 start.addEventListener('click', advance);
@@ -362,13 +395,15 @@ document.addEventListener('click', event => {
 const entryArt = {'#guide':'monk-guide.gif', '#monk':'beads-panel.gif', '#door':'door-walk-panel.gif', '#staff':'staff-panel.gif', '#vortex':'vortex-panel.gif'}[location.hash];
 const entryIndex = scenes.findIndex(scene => scene.art === entryArt || (scene.id && '#' + scene.id === location.hash));
 const entryInfo = infoPages.find(page => page.hash === location.hash);
-if (entryInfo) showInfo(entryInfo);
+if (location.hash === '#fail') showScene(TIME_UP);
+else if (entryInfo) showInfo(entryInfo);
 else if (sharedResultId()) showScene(scenes.length, false, sharedResultId());
 else if (entryIndex >= 0) showScene(entryIndex);
 window.addEventListener('hashchange', () => {
   const id = sharedResultId();
   const page = infoPages.find(item => item.hash === location.hash);
-  if (id) showScene(scenes.length, false, id);
+  if (location.hash === '#fail') showScene(TIME_UP);
+  else if (id) showScene(scenes.length, false, id);
   else if (page) showInfo(page);
-  else if (!result.hidden || activeInfo) showScene(-1);
+  else if (!result.hidden || !failScreen.hidden || activeInfo) showScene(-1);
 });

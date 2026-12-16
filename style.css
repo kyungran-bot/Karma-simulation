@@ -178,3 +178,61 @@ body:has(#title[hidden]) #title-drops { display:none }
 #art:is([src*="beads-panel.gif"],[src*="staff-panel.gif"],[src*="door-walk-panel.gif"],[src*="monk-returns.gif"]) + #temple-signs { display:block }
 #art[src*="door-walk-panel.gif"] + #temple-signs .large-sign { transform:translate(-7px,-6px) }
 #art[src*="door-walk-panel.gif"] + #temple-signs .small-sign { transform:translate(-11px,-4px) }
+
+/* Shared clock and timeout screen. */
+.round-progress {
+  position:absolute; left:165px; bottom:calc(100% + 18px); height:40px;
+  display:flex; align-items:center; gap:14px; font:22px/1 Bookk,sans-serif;
+}
+#situation-progress { font:17px/1 PressStart,monospace; color:#00fff3 }
+#countdown.is-urgent { color:#ff4056 }
+#game-view:has(#fail-screen:not([hidden])) {
+  background:#000 url(assets/main-scenery.webp) center / 104% 100% no-repeat;
+}
+#fail-screen { display:grid; place-items:center; text-align:center }
+.fail-content { display:flex; flex-direction:column; align-items:center; margin-top:-12px }
+.fail-hourglass { display:block; width:368px }
+#fail-heading {
+  font:normal 122px/1 PressStart,monospace; color:#faf6eb;
+  margin:42px 0 38px; padding-left:.085em; letter-spacing:.085em; outline:none;
+  text-shadow:-7px 6px #00bfb9, 7px -6px #d20023;
+}
+#fail-message { margin:0; font:32px/1.65 Bookk,sans-serif; letter-spacing:-1px }
+.fail-actions { display:flex; gap:38px; margin-top:62px }
+.fail-actions button {
+  position:relative; justify-content:center; width:251px; height:71px;
+  background:#000; color:#fff; border:2px solid #faf6eb; font:24px/1 Bookk,sans-serif;
+}
+#fail-retry { background:#faf6eb; color:#000; font-weight:bold }
+.fail-actions button:is(:hover,:focus-visible) { outline:3px solid #00fff3; outline-offset:6px }
+@media (prefers-reduced-motion:no-preference) {
+  .fail-hourglass { animation:fail-rise .4s both }
+  .last-grain { animation:fall-grain .43s ease-in .18s both }
+  #fail-heading { animation:fail-stamp .36s .12s both }
+  #fail-message, .fail-actions { animation:fail-rise .35s .25s both }
+}
+@keyframes fall-grain {
+  from { transform:translateY(-13px); opacity:0 }
+  30%, 85% { opacity:1 }
+  to { transform:translateY(3px); opacity:0 }
+}
+@keyframes fail-rise {
+  from { transform:translateY(10px); opacity:0 }
+  to { transform:none; opacity:1 }
+}
+@keyframes fail-stamp {
+  from { opacity:0; transform:scale(1.16); text-shadow:-25px 12px #00bfb9,25px -12px #d20023 }
+  70% { opacity:1; transform:scale(.97) }
+  to { opacity:1; transform:scale(1) }
+}
+@container game (max-aspect-ratio:4/5) {
+  #stage:has(#fail-screen:not([hidden])) {
+    width:960px; height:1880px; transform:translate(-50%,-50%) scale(var(--portrait-scale));
+  }
+  #game-view:has(#fail-screen:not([hidden])) { background-size:165% 100% }
+  .fail-hourglass { width:454px }
+  #fail-heading { margin:62px 0 68px; font-size:141px }
+  #fail-message { font-size:40px }
+  .fail-actions { flex-direction:column; gap:30px; margin-top:92px }
+  .fail-actions button { width:510px; height:116px; font-size:38px }
+}
