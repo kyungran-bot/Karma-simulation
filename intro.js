@@ -145,7 +145,8 @@ function showScene(index, automatic = false, sharedResult = null) {
   }
   current = index;
   if (index === scenes.length) {
-    showResult(sharedResult || fastestResult());
+    // Opening a shared URL never counts as completing a game.
+    showResult(sharedResult || fastestResult(), sharedResult === null);
     return;
   }
   if (!result.hidden) closeResult();

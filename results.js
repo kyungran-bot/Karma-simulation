@@ -43,11 +43,29 @@ const greeting = [
   '재미있지 않은가- 허허허.',
   '결과가 마음에 안든다면 다시 할 수도 있다네-'
 ].join('\n');
-document.querySelector('#monk-transcript').textContent = greeting;
+const firstArrival = [
+  '이 두루마리에 이런 모습이 나타난 건',
+  '자네가 처음일세.',
+  '다음엔 누가 자네의 뒤를 이으려나.'
+].join('\n');
+const monkTranscript = document.querySelector('#monk-transcript');
+function companionGreeting(count) {
+  const words = ['', '한 명', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  const amount = words[count] || count.toLocaleString('ko-KR') + '명';
+  return [
+    '허허, 자네와 같은 모습으로',
+    '다시 태어난 이가 ' + amount + ' 더 있구먼.',
+    '그들도 자네와 같은 선택을 했을까?'
+  ].join('\n');
+}
 
 let preparedId;
 let resultVersion = 0;
 let noteFrame;
+let noteTimer;
+let nextLineAt;
+let companions = null;
+let showFirstArrival = true;
 let shareTimer;
 
 function fastestResult() {
@@ -86,9 +104,21 @@ function prepareResult(id) {
   lettering.src = prefix + '-text.svg';
 }
 
-async function showResult(id) {
+async function showResult(id, completedPlay = false) {
   closeResult();
   const version = resultVersion;
+  if (completedPlay && typeof karmaRecords !== 'undefined') {
+    // Loading the illustration and opening the note never wait on the network.
+    karmaRecords.finish(id, situationAnswers).then(count => {
+      if (version !== resultVersion || count === null) return;
+      companions = count;
+      if (!note.hidden) {
+        // Let a greeting already being typed finish before changing the line.
+        updateTranscript();
+        scheduleNextLine();
+      }
+    }).catch(() => {});
+  }
   prepareResult(id);
   resultName.textContent = nextLives[id].title;
   resultStory.textContent = nextLives[id].story;
@@ -107,6 +137,8 @@ async function showResult(id) {
 function closeResult() {
   resultVersion++;
   hideNote();
+  companions = null;
+  showFirstArrival = true;
   closeShareOptions();
   savePng.disabled = false;
   clearTimeout(shareTimer);
@@ -121,20 +153,47 @@ function showNote() {
   closeShareOptions();
   monk.setAttribute('aria-expanded','true');
   note.hidden = false;
-  if (reducedMotion.matches) {
-    monkWords.textContent = greeting;
-    return;
+  updateTranscript();
+  speakNote();
+}
+
+function updateTranscript() {
+  monkTranscript.textContent = companions === null ? greeting
+    : companions === 0 ? firstArrival + '\n\n' + greeting : companionGreeting(companions);
+}
+
+function scheduleNextLine() {
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(speakNote, Math.max(0, nextLineAt - performance.now()));
+}
+
+function speakNote() {
+  if (note.hidden || result.hidden) return;
+  cancelAnimationFrame(noteFrame);
+  let text = greeting;
+  if (companions === 0) {
+    if (showFirstArrival) text = firstArrival;
+    showFirstArrival = !showFirstArrival;
+  } else if (companions > 0) {
+    text = companionGreeting(companions);
   }
   const started = performance.now();
+  nextLineAt = started + (reducedMotion.matches ? 7000 : (text.length - 1) * 32 + 4500);
+  if (companions === 0) scheduleNextLine();
+  if (reducedMotion.matches) {
+    monkWords.textContent = text;
+    return;
+  }
   function type(now) {
     const count = Math.max(1, 1 + Math.floor((now - started) / 32));
-    monkWords.textContent = greeting.slice(0, count);
-    if (count < greeting.length) noteFrame = requestAnimationFrame(type);
+    monkWords.textContent = text.slice(0, count);
+    if (count < text.length) noteFrame = requestAnimationFrame(type);
   }
   type(started);
 }
 
 function hideNote() {
+  clearTimeout(noteTimer);
   cancelAnimationFrame(noteFrame);
   monk.setAttribute('aria-expanded','false');
   note.hidden = true;
