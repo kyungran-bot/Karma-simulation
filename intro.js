@@ -6,8 +6,11 @@ const scrollNext = document.querySelector('#scroll-next');
 const previous = document.querySelector('#previous');
 const picture = document.querySelector('#art');
 const lines = document.querySelector('#lines');
+const firstChoiceIndex = scenes.findIndex(scene => scene.options);
+const introHoldMs = 2500;
 let current = -1;
 let typingFrame = 0;
+let introTimer;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 let audio;
@@ -46,7 +49,7 @@ function playImpact() {
   playingImpact.start();
 }
 
-function typeDialogue(parts, dialogue) {
+function typeDialogue(parts, dialogue, onComplete) {
   const entries = dialogue.map((line, index) => {
     const element = parts[index];
     // Reserve the finished width so centered lines stay put while typing.
@@ -55,6 +58,7 @@ function typeDialogue(parts, dialogue) {
   }).slice(1);
   if (reducedMotion.matches) {
     if (entries.some(entry => entry.impactPending)) playImpact();
+    onComplete?.();
     return;
   }
   entries.forEach(({element}) => { element.textContent = ''; });
@@ -73,7 +77,8 @@ function typeDialogue(parts, dialogue) {
       if (count < characters.length) complete = false;
       visible -= characters.length;
     }
-    if (!complete) typingFrame = requestAnimationFrame(tick);
+    if (complete) onComplete?.();
+    else typingFrame = requestAnimationFrame(tick);
   }
   typingFrame = requestAnimationFrame(tick);
 }
@@ -82,6 +87,7 @@ function fit() {
   stage.style.setProperty('--scale', Math.min(innerWidth / 1920, innerHeight / 1080));
 }
 function showScene(index) {
+  clearTimeout(introTimer);
   closeSituation();
   cancelAnimationFrame(typingFrame);
   if (playingImpact) {
@@ -91,6 +97,8 @@ function showScene(index) {
   }
   enableAudio();
   current = index;
+  const isIntro = current >= 0 && current < firstChoiceIndex;
+  story.classList.toggle('is-intro', isIntro);
   if (current < 0 || current >= scenes.length) {
     current = -1;
     story.hidden = true;
@@ -114,7 +122,9 @@ function showScene(index) {
     if (line.dim) part.style.opacity = '0.6';
     return part;
   }));
-  typeDialogue([...lines.children], scene.lines);
+  typeDialogue([...lines.children], scene.lines, isIntro ? () => {
+    introTimer = setTimeout(advance, introHoldMs);
+  } : null);
   const action = current === scenes.length - 1 ? '타이틀로 돌아가기' : scenes[current + 1]?.options ? '첫 번째 상황으로' : '다음 대사';
   story.setAttribute('aria-label', scene.lines.map(line => line.text).join(' ') + ' · ' + action);
   scrollNext.setAttribute('aria-label', action);

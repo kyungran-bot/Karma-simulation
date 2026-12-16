@@ -88,6 +88,14 @@ body:has(#story:not([hidden]))::before {
   pointer-events: none;
 }
 #story { background: transparent url(assets/intro-scroll-frame.webp) center / 100% 100% no-repeat }
+/* The frame artwork includes a static timer badge just above the dialogue border. */
+#story.is-intro::before {
+  content: "";
+  position: absolute;
+  left: 1620px; top: 696px; width: 166px; height: 76px;
+  background: #000;
+  pointer-events: none;
+}
 #art { position:absolute; left:514px; top:144px; width:936px; height:489px; object-fit:cover }
 .scroll-handle { top:354px; width:73px; height:56px; border-radius:2px }
 #previous { left:359px }
