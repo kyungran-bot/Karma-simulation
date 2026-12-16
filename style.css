@@ -26,8 +26,8 @@ body:has(#title:not([hidden])) {
   #title.art-ready .scroll-print { animation:unroll-paper var(--unroll-time) cubic-bezier(.48,.02,.13,1) both }
   #title.art-ready .title-roll { animation:unroll-ends var(--unroll-time) cubic-bezier(.48,.02,.13,1) both }
   #title.art-ready .title-tile {
-    animation:tile-drop 480ms linear both;
-    animation-delay:calc(var(--unroll-time) + var(--order) * 360ms);
+    animation:tile-drop 600ms linear both;
+    animation-delay:calc(var(--unroll-time) + var(--order) * 480ms);
   }
 }
 @keyframes unroll-paper { 0%,10% { clip-path:inset(0 50%) } 100% { clip-path:inset(0) } }
