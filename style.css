@@ -82,18 +82,13 @@ body:has(#title[hidden]) #title-drops { display:none }
 }
 
 
-/* The mountains span the viewport while the scroll retains its stage coordinates. */
-#game-view:has(#story:not([hidden]))::before {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: 100%;
-  aspect-ratio:16/9;
-  max-height:100%;
-  transform: translateY(-50%);
-  background: url(assets/intro-mountains.webp) center / 108% 100% no-repeat;
-  pointer-events: none;
+/* Paint across the entire game view. Only the ridge height follows the 16:9 scroll. */
+#game-view:has(#story:not([hidden])) {
+  background: #000 url(assets/intro-mountains.webp) center / 108% min(100%, 56.25vw) no-repeat;
+}
+/* On portrait phones the viewport height becomes the width of the rotated game. */
+#game-view.turned:has(#story:not([hidden])) {
+  background-size: 108% min(100%, 56.25vh);
 }
 #story { background: transparent url(assets/intro-scroll-frame.webp) center / 100% 100% no-repeat }
 /* The frame artwork includes a static timer badge just above the dialogue border. */
