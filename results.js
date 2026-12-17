@@ -62,10 +62,9 @@ function companionGreeting(count) {
 let preparedId;
 let resultVersion = 0;
 let noteFrame;
-let noteTimer;
-let nextLineAt;
 let companions = null;
-let showFirstArrival = true;
+let noteVisits = 0;
+let hoveringMonk = false;
 let shareTimer;
 
 function fastestResult() {
@@ -107,17 +106,18 @@ function prepareResult(id) {
 async function showResult(id, completedPlay = false) {
   closeResult();
   const version = resultVersion;
-  if (completedPlay && typeof karmaRecords !== 'undefined') {
-    // Loading the illustration and opening the note never wait on the network.
-    karmaRecords.finish(id, situationAnswers).then(count => {
-      if (version !== resultVersion || count === null) return;
-      companions = count;
-      if (!note.hidden) {
-        // Let a greeting already being typed finish before changing the line.
-        updateTranscript();
-        scheduleNextLine();
-      }
-    }).catch(() => {});
+  if (typeof karmaRecords !== 'undefined') {
+    // A shared result can read the count without submitting a play.
+    companions = undefined;
+    const request = completedPlay
+      ? karmaRecords.finish(id, situationAnswers)
+      : karmaRecords.count?.(id);
+    Promise.resolve(request).catch(() => null).then(count => {
+      if (version !== resultVersion) return;
+      companions = count ?? null;
+      // A delayed response may only replace a visible count placeholder.
+      if (!note.hidden && noteVisits % 2 === 1) speakNote();
+    });
   }
   prepareResult(id);
   resultName.textContent = nextLives[id].title;
@@ -138,7 +138,7 @@ function closeResult() {
   resultVersion++;
   hideNote();
   companions = null;
-  showFirstArrival = true;
+  noteVisits = 0;
   closeShareOptions();
   savePng.disabled = false;
   clearTimeout(shareTimer);
@@ -148,38 +148,26 @@ function closeResult() {
   result.hidden = true;
 }
 
-function showNote() {
-  if (!note.hidden || result.hidden) return;
+function showNote(advance = false) {
+  if (result.hidden || (!note.hidden && !advance)) return;
   closeShareOptions();
   monk.setAttribute('aria-expanded','true');
   note.hidden = false;
-  updateTranscript();
+  noteVisits++;
   speakNote();
 }
 
-function updateTranscript() {
-  monkTranscript.textContent = companions === null ? greeting
-    : companions === 0 ? firstArrival + '\n\n' + greeting : companionGreeting(companions);
-}
-
-function scheduleNextLine() {
-  clearTimeout(noteTimer);
-  noteTimer = setTimeout(speakNote, Math.max(0, nextLineAt - performance.now()));
+function noteText() {
+  if (noteVisits % 2 === 0 || companions === null) return greeting;
+  if (companions === undefined) return '잠시만 기다려 보게.\n두루마리를 살펴보겠네.';
+  return companions === 0 ? firstArrival : companionGreeting(companions);
 }
 
 function speakNote() {
-  if (note.hidden || result.hidden) return;
   cancelAnimationFrame(noteFrame);
-  let text = greeting;
-  if (companions === 0) {
-    if (showFirstArrival) text = firstArrival;
-    showFirstArrival = !showFirstArrival;
-  } else if (companions > 0) {
-    text = companionGreeting(companions);
-  }
+  const text = noteText();
+  monkTranscript.textContent = text;
   const started = performance.now();
-  nextLineAt = started + (reducedMotion.matches ? 7000 : (text.length - 1) * 32 + 4500);
-  if (companions === 0) scheduleNextLine();
   if (reducedMotion.matches) {
     monkWords.textContent = text;
     return;
@@ -193,17 +181,24 @@ function speakNote() {
 }
 
 function hideNote() {
-  clearTimeout(noteTimer);
   cancelAnimationFrame(noteFrame);
+  hoveringMonk = false;
   monk.setAttribute('aria-expanded','false');
   note.hidden = true;
   monkWords.textContent = '';
+  monkTranscript.textContent = '';
 }
 
 // A stationary pointer over the last choice can be above the incoming monk.
 // Wait for actual movement over the figure, not a layout-induced pointerenter.
 monk.addEventListener('pointermove', event => {
-  if (event.pointerType === 'mouse') showNote();
+  if (event.pointerType !== 'mouse' || hoveringMonk) return;
+  hoveringMonk = true;
+  showNote(true);
+});
+monk.addEventListener('pointerleave', event => {
+  // Keep Home reachable across the gap, but count a return to the figure.
+  if (event.pointerType === 'mouse') hoveringMonk = false;
 });
 monkArea.addEventListener('pointerleave', event => {
   if (event.pointerType === 'mouse') hideNote();
@@ -215,8 +210,9 @@ monkArea.addEventListener('focusout', event => {
   if (!monkArea.contains(event.relatedTarget)) hideNote();
 });
 monk.addEventListener('click', event => {
-  if (event.pointerType === 'mouse' || note.hidden) showNote();
-  else hideNote();
+  // A tap or keyboard activation can advance the note without leaving the monk.
+  // A mouse click during a hover stays on the same message.
+  showNote(event.pointerType !== 'mouse');
 });
 document.addEventListener('keydown', event => {
   if (result.hidden || event.key !== 'Escape') return;
