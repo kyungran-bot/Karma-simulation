@@ -7,7 +7,7 @@ const situationAnswers = new Map();
 const firstSituation = scenes.findIndex(scene => scene.options);
 const situationCount = scenes.filter(scene => scene.options).length;
 const roundDuration = 50000;
-const thirdChoiceDelay = 7000;
+const thirdChoiceDelay = 3500;
 let roundDeadline = null;
 let timeAtFinish = null;
 let situationTimer;
