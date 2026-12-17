@@ -51,7 +51,11 @@ function updateSituationTime() {
   counter.textContent = String(seconds);
   counter.classList.toggle('is-urgent', seconds <= 10);
   const untilThird = activeSituation.start + thirdChoiceDelay - now;
-  if (untilThird <= 0) choices.querySelector('[data-choice="c"]').hidden = false;
+  if (untilThird <= 0 && activeSituation.cShownAt === null && !document.hidden) {
+    // A delayed timer can reveal C late. Start its clock once, at reveal.
+    choices.querySelector('[data-choice="c"]').hidden = false;
+    activeSituation.cShownAt = performance.now();
+  }
   // A question can open between ticks. Wake for either the next tick or C.
   const nextTick = left - (seconds - 1) * 1000;
   const delay = untilThird > 0 ? Math.min(nextTick, untilThird) : nextTick;
@@ -73,7 +77,7 @@ function openSituation(scene) {
     line.textContent = text;
     return line;
   }));
-  const question = {scene, start: performance.now()};
+  const question = {scene, start: performance.now(), cShownAt: null};
   if (roundDeadline === null) {
     // Returning from a finished round to revise the last answer restores only unused time.
     roundDeadline = question.start + (timeAtFinish ?? roundDuration);
@@ -92,8 +96,9 @@ function openSituation(scene) {
       const now = performance.now();
       // A throttled timeout must not allow a late click to win.
       if (now >= roundDeadline) { updateSituationTime(); return; }
-      const elapsedMs = now - question.start;
-      if (key === 'c' && elapsedMs < thirdChoiceDelay) return;
+      const shownAt = key === 'c' ? question.cShownAt : question.start;
+      if (shownAt === null) return;
+      const elapsedMs = now - shownAt;
       situationAnswers.set(scene.id, {choice:key, elapsedMs});
       if (!scenes[current + 1]?.options) {
         // The last click finishes the round, before the closing dialogue.
