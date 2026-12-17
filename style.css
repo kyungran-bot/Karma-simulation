@@ -141,10 +141,25 @@ body:has(#title[hidden]) #title-drops { display:none }
   background:#000;
 }
 #choice-music {
-  left:70px; bottom:calc(100% + 1px); width:88px; height:76px;
-  justify-content:center; color:white;
+  justify-content:center; color:white; touch-action:manipulation;
 }
-#choice-music svg { width:42px }
+#choice-box > #choice-music {
+  left:70px; bottom:calc(100% + 1px); width:88px; height:76px;
+}
+#choice-box > #choice-music svg { width:42px }
+/* Leave a generous tap target around the quiet corner icon. */
+#game-view > #choice-music {
+  top:clamp(4px, 1.6cqh, 24px); right:clamp(6px, 1.4cqw, 30px);
+  width:44px; height:44px; opacity:.22; z-index:1;
+}
+#game-view > #choice-music svg { width:clamp(17px, 1.45cqw, 23px) }
+#game-view > #choice-music:is(:focus-visible,:active) { opacity:1 }
+@media (hover:hover) {
+  #game-view > #choice-music:hover { opacity:1 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  #game-view > #choice-music { transition:opacity .18s ease-out }
+}
 #choice-music .sound-waves, #choice-music:is(:hover,:focus-visible) { color:#00fff3 }
 #choice-music .sound-off { color:#ff3553 }
 #choice-music[data-playing="true"] .sound-off,

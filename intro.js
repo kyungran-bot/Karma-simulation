@@ -49,16 +49,18 @@ let audio;
 let impactBuffer;
 let playingImpact;
 const musicButton = document.querySelector('#choice-music');
-let musicBuffer;
+const choiceBox = document.querySelector('#choice-box');
+const choiceVolume = 0.34;
+const ambientVolume = choiceVolume / 2;
 let loadingMusic = false;
-let choiceMusic;
+let musicGain;
 let musicMuted = false;
 
 function enableAudio() {
   const Context = window.AudioContext || window.webkitAudioContext;
   if (!Context) return;
   if (!audio) {
-    audio = new Context();
+    try { audio = new Context(); } catch { return; }
     audio.onstatechange = updateMusicButton;
     const rate = audio.sampleRate;
     impactBuffer = audio.createBuffer(1, Math.ceil(rate * 0.7), rate);
@@ -76,7 +78,9 @@ function enableAudio() {
       samples[i] = (hit + thump + tail) * Math.min(1, t / 0.002, (0.7 - t) / 0.015);
     }
   }
-  if (audio.state !== 'running') audio.resume().catch(() => {});
+  if (audio.state !== 'running' && !document.hidden) audio.resume().catch(() => {});
+  if (!musicMuted && !musicGain && !loadingMusic) prepareMusic();
+  updateMusicButton();
 }
 
 function playImpact() {
@@ -89,74 +93,72 @@ function playImpact() {
 
 // 8-Bit Curious Theme by emanresU (CC0)
 // https://opengameart.org/content/8-bit-curious-theme
-async function prepareChoiceMusic() {
-  if (loadingMusic || musicBuffer) return;
+async function prepareMusic() {
   loadingMusic = true;
   try {
     const response = await fetch('assets/curious-theme.mp3');
     if (!response.ok) return;
-    musicBuffer = await audio.decodeAudioData(await response.arrayBuffer());
+    const buffer = await audio.decodeAudioData(await response.arrayBuffer());
+    // Keep one loop running through menus, questions, endings and replays.
+    const source = audio.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    const gain = audio.createGain();
+    gain.gain.value = 0;
+    source.connect(gain);
+    gain.connect(audio.destination);
+    source.start();
+    musicGain = gain;
+    updateMusicVolume();
   } catch {
-    // The game can still run offline. Retry when the next situation opens.
-    return;
+    // Leave the game usable offline. The next interaction can retry the track.
   } finally {
     loadingMusic = false;
+    updateMusicButton();
   }
-  syncChoiceMusic();
 }
 
 function updateMusicButton() {
-  const playing = !!choiceMusic && !musicMuted && audio.state === 'running';
-  musicButton.hidden = !choiceMusic;
+  const playing = !!(musicGain || loadingMusic) && !musicMuted && audio?.state === 'running';
+  musicButton.hidden = !audio;
   musicButton.dataset.playing = String(playing);
   musicButton.title = playing ? '배경음악 끄기' : '배경음악 켜기';
   musicButton.setAttribute('aria-label', musicButton.title);
 }
 
 function updateMusicVolume() {
-  if (!choiceMusic) return;
-  const volume = musicMuted || document.hidden ? 0 : 0.34;
-  choiceMusic.gain.gain.setTargetAtTime(volume, audio.currentTime, 0.035);
-  updateMusicButton();
+  if (!musicGain) return;
+  const level = scenes[current]?.options ? choiceVolume : ambientVolume;
+  const volume = musicMuted || document.hidden ? 0 : level;
+  // Ease between scenes, but respond quickly to mute and tab changes.
+  musicGain.gain.setTargetAtTime(volume, audio.currentTime, volume ? 0.18 : 0.025);
 }
 
-// All six questions share one loop. A late download must never play over the results.
-function syncChoiceMusic() {
-  if (!audio) return;
-  if (!scenes[current]?.options) {
-    if (choiceMusic) {
-      const {source, gain} = choiceMusic;
-      gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
-      source.stop(audio.currentTime + 0.12);
-      choiceMusic = null;
-      updateMusicButton();
-    }
-    if (current === 0) prepareChoiceMusic();
-    return;
-  }
-  if (choiceMusic) return;
-  if (!musicBuffer) { prepareChoiceMusic(); return; }
-  const source = audio.createBufferSource();
-  const gain = audio.createGain();
-  gain.gain.value = 0;
-  source.buffer = musicBuffer;
-  source.loop = true;
-  source.connect(gain);
-  gain.connect(audio.destination);
-  source.onended = () => { source.disconnect(); gain.disconnect(); };
-  choiceMusic = {source, gain};
-  source.start();
+function syncMusic() {
+  const host = scenes[current]?.options ? choiceBox : gameView;
+  if (musicButton.parentNode === host) return;
+  host.append(musicButton);
   updateMusicVolume();
 }
 
 musicButton.addEventListener('click', () => {
-  if (!choiceMusic) return;
-  musicMuted = !musicMuted && audio.state === 'running';
+  musicMuted = musicButton.dataset.playing === 'true';
   if (!musicMuted) enableAudio();
   updateMusicVolume();
+  updateMusicButton();
 });
+// Browsers that block autoplay can resume on the first click, tap or key.
+function unlockAudio(event) {
+  if (event.repeat || musicButton.contains(event.target)) return;
+  if (audio?.state !== 'running' || (!musicGain && !musicMuted && !loadingMusic)) enableAudio();
+}
+document.addEventListener('click', unlockAudio, true);
+document.addEventListener('keydown', unlockAudio, true);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) updateSituationTime();
+  if (!document.hidden) {
+    updateSituationTime();
+    enableAudio();
+  }
   updateMusicVolume();
 });
 
@@ -256,8 +258,7 @@ function showScene(index, automatic = false, sharedResult = null) {
   }
   failScreen.hidden = true;
   current = index;
-  if (scene) enableAudio();
-  syncChoiceMusic();
+  syncMusic();
   if (index === scenes.length) {
     roundDeadline = null;
     // Opening a shared URL never counts as completing a game.
@@ -361,7 +362,7 @@ Promise.all(Array.from(title.querySelectorAll('.title-scroll img'), img => img.d
   .finally(() => title.classList.add('art-ready')).catch(() => {});
 
 document.addEventListener('click', event => {
-  if (title.hidden || event.detail === 0) return;
+  if (title.hidden || event.detail === 0 || musicButton.contains(event.target)) return;
   const coin = document.createElement('i');
   coin.className = 'coin-drop' + (mintFront ? ' mint-front' : '');
   mintFront = !mintFront;
@@ -399,6 +400,8 @@ if (location.hash === '#fail') showScene(TIME_UP);
 else if (entryInfo) showInfo(entryInfo);
 else if (sharedResultId()) showScene(scenes.length, false, sharedResultId());
 else if (entryIndex >= 0) showScene(entryIndex);
+syncMusic();
+enableAudio();
 window.addEventListener('hashchange', () => {
   const id = sharedResultId();
   const page = infoPages.find(item => item.hash === location.hash);
